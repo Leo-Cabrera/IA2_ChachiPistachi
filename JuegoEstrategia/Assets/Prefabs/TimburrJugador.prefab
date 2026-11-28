@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 2525263202369781917}
   - component: {fileID: 8525752196590349003}
   - component: {fileID: -3464434637585970585}
+  - component: {fileID: 3443662359506511780}
   m_Layer: 0
   m_Name: TimburrJugador
   m_TagString: Untagged
@@ -52,6 +53,8 @@ MonoBehaviour:
   coordenadaY: 7
   puntosMovimientoRestantes: 3
   puntosMovimientoMaximos: 3
+  yaSeHaMovido: 0
+  datosTropa: {fileID: 0}
 --- !u!212 &2525263202369781917
 SpriteRenderer:
   serializedVersion: 2
@@ -162,3 +165,18 @@ MonoBehaviour:
   sprite1: {fileID: -3613088235389602224, guid: a8b4af4333010814caaded3e28b3d6a4, type: 3}
   sprite2: {fileID: -6994438493706700406, guid: 94a5523131a4f734a9a207b7eebebd6a, type: 3}
   sprite3: {fileID: 7849043708688123552, guid: b9b92e2f4e786804db28023b11da337c, type: 3}
+--- !u!114 &3443662359506511780
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7207040105007839085}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3a859bcf1f09c3649bdca954ee41e1af, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SaludPersonaje
+  vidaInicial: 50
+  vidaMaxima: 100
+  vidaActual: 50

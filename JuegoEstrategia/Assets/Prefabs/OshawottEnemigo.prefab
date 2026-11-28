@@ -20,6 +20,7 @@ GameObject:
   - component: {fileID: 3778943304033310939}
   - component: {fileID: 3125106428952465553}
   - component: {fileID: 2785033800390061884}
+  - component: {fileID: 3097550156017009289}
   m_Layer: 0
   m_Name: OshawottEnemigo
   m_TagString: Untagged
@@ -345,3 +346,18 @@ MonoBehaviour:
   sprite1: {fileID: 6720952570924891075, guid: cd11a4db80881034981a771bc03c705c, type: 3}
   sprite2: {fileID: -613223520351869699, guid: ac774584418fa214fa6a31b85d84432e, type: 3}
   sprite3: {fileID: -6255707053084035668, guid: 455e44cf01e67e64aa6e196c2c740925, type: 3}
+--- !u!114 &3097550156017009289
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3899122756539482887}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3a859bcf1f09c3649bdca954ee41e1af, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SaludPersonaje
+  vidaInicial: 50
+  vidaMaxima: 100
+  vidaActual: 50

@@ -87,14 +87,33 @@ public class ControlUnidades : MonoBehaviour
                 UnidadHex unidad =
                     impacto.GetComponentInParent<UnidadHex>();
 
-                if (unidad != null &&
-                    unidad.esJugador &&
-                    !unidad.yaSeHaMovido)
+
+                if (unidad != null && unidad.esJugador)
                 {
-                    unidadSeleccionada = true;
-                    MostrarCasillasMovimiento(unidad);
+                    // Buscar el componente de vida del personaje
+                    SaludPersonaje salud =
+                        unidad.GetComponent<SaludPersonaje>();
+
+                    // Mostrar la vida del personaje seleccionado
+                    if (salud != null && ControladorVida.Instancia != null)
+                    {
+                        ControladorVida.Instancia.SeleccionarPersonaje(salud);
+                    }
+                    else
+                    {
+                        Debug.LogWarning("No se ha encontrado SaludPersonaje o ControladorVida");
+                    }
+
+                    // Si todavía puede moverse, mostrar sus casillas
+                    if (!unidad.yaSeHaMovido)
+                    {
+                        unidadSeleccionada = true;
+                        MostrarCasillasMovimiento(unidad);
+                    }
+
                     return;
                 }
+
             }
 
             // Si no se ha seleccionado otra unidad,

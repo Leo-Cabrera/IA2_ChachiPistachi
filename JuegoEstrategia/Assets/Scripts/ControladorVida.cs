@@ -1,3 +1,4 @@
+
 using UnityEngine;
 using TMPro;
 
@@ -12,36 +13,68 @@ public class ControladorVida : MonoBehaviour
     void Awake()
     {
         Instancia = this;
+
+        // Ocultar la vida desde el inicio.
+        if (textoVida != null)
+            textoVida.gameObject.SetActive(false);
     }
 
     void Start()
     {
-        // Ocultar el texto al iniciar el juego
-        textoVida.gameObject.SetActive(false);
+        if (textoVida != null)
+            textoVida.gameObject.SetActive(false);
     }
 
-    // Seleccionar personaje
     public void SeleccionarPersonaje(SaludPersonaje personaje)
     {
+        if (personaje == null)
+        {
+            DeseleccionarPersonaje();
+            return;
+        }
+
+        if (textoVida == null)
+        {
+            Debug.LogError("No se ha asignado TextoVida en el ControladorVida.");
+            return;
+        }
+
         personajeSeleccionado = personaje;
 
-        // Mostrar el texto
         textoVida.gameObject.SetActive(true);
 
         ActualizarTexto();
     }
 
-    // Actualizar porcentaje de vida
-    void ActualizarTexto()
+    public void DeseleccionarPersonaje()
     {
-        if (personajeSeleccionado != null)
-        {
-            textoVida.text = " <3 " +
-                personajeSeleccionado.vidaActual + "%";
-        }
+        personajeSeleccionado = null;
+
+        if (textoVida != null)
+            textoVida.gameObject.SetActive(false);
     }
 
-    // Actualizar cuando recupera vida
+    void ActualizarTexto()
+    {
+        if (textoVida == null || personajeSeleccionado == null)
+            return;
+
+        int vidaMaxima = Mathf.Max(
+            1,
+            personajeSeleccionado.vidaMaxima
+        );
+
+        int porcentaje = Mathf.RoundToInt(
+            (float)personajeSeleccionado.vidaActual /
+            vidaMaxima * 100f
+        );
+
+        textoVida.text =
+            "Vida: " +
+            personajeSeleccionado.vidaActual +
+            "/" + vidaMaxima;
+    }
+
     public void ActualizarSiSeleccionado(SaludPersonaje personaje)
     {
         if (personajeSeleccionado == personaje)

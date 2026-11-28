@@ -38,6 +38,7 @@ public class ControlUnidades : MonoBehaviour
     private HashSet<GAgent> agentesPendientes = new HashSet<GAgent>();
 
     [HideInInspector] public bool esTurnoJugador = true;
+    [HideInInspector] public bool unidadesColocadas = false;
     [HideInInspector] public bool turnoEnemigoEnCurso = false;
 
     private void Awake()
@@ -148,6 +149,10 @@ public class ControlUnidades : MonoBehaviour
                     }
                 }
             }
+            if (ControladorVida.Instancia != null)
+            {
+                ControladorVida.Instancia.DeseleccionarPersonaje();
+            }
         }
     }
 
@@ -227,6 +232,7 @@ public class ControlUnidades : MonoBehaviour
 
         GetComponent<MapaInfluencia>()
             ?.CalcularMapaInfluencia();
+        unidadesColocadas = true;
     }
 
     private void ColocarUnidad(UnidadHex unidad)
@@ -386,6 +392,23 @@ public class ControlUnidades : MonoBehaviour
         unidad.coordenadaX = destino.coordenadaX;
         unidad.coordenadaY = destino.coordenadaY;
 
+        Debug.Log("PRUEBA 1: El movimiento ha terminado. Unidad: " + unidad.name);
+
+        // Comprobar si existe el gestor de refugios.
+        if (GestorRefugios.Instancia != null)
+        {
+            Debug.Log("PRUEBA 2: Se ha encontrado el GestorRefugios.");
+
+            GestorRefugios.Instancia.ComprobarLlegada(
+                unidad,
+                destino
+            );
+        }
+        else
+        {
+            Debug.LogError("PRUEBA 2: NO se encuentra GestorRefugios.Instancia.");
+        }
+
         if (unidad.esJugador)
         {
             unidad.RegistrarAccionGOAP(false);
@@ -431,6 +454,11 @@ public class ControlUnidades : MonoBehaviour
             return;
 
         unidadSeleccionada = false;
+
+        if (ControladorVida.Instancia != null)
+        {
+            ControladorVida.Instancia.DeseleccionarPersonaje();
+        }
 
         if (unidadActual != null)
         {

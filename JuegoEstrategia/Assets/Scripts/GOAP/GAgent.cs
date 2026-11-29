@@ -260,7 +260,55 @@ public class GAgent : MonoBehaviour
             beliefs.SetState("puedeMoverse", 1);
         else
             beliefs.RemoveState("puedeMoverse");
+
+        if (EnemigoAlLado())
+        {
+            beliefs.SetState("preparadoAtacar", 1);
+        }
+        else beliefs.RemoveState("preparadoAtacar");
+
+
     }
+
+    private bool EnemigoAlLado()
+    {
+        if (control == null ||
+            control.grid == null ||
+            control.evaluador == null)
+        {
+            return false;
+        }
+
+        HexTile casillaActual = control.grid.ObtenerCasilla(
+            unidad.coordenadaX,
+            unidad.coordenadaY
+        );
+
+        if (casillaActual == null)
+            return false;
+
+        foreach (UnidadHex jugador in control.tropasJugador)
+        {
+            if (jugador == null)
+                continue;
+
+            int distancia = control.evaluador.DistanciaHex(
+                casillaActual,
+                jugador
+            );
+
+            if (distancia == 1)
+            {
+                objetivoUnidad = jugador;
+                destinoActual = null;
+                return true;
+
+            }
+        }
+
+        return false;
+    }
+
     private bool AsignarDestino(SubGoal sg)
     {
         string clave = sg.sgoals.Keys.First();

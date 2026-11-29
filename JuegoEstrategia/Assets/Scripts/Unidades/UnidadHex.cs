@@ -27,6 +27,8 @@ public class UnidadHex : MonoBehaviour
     [Header("Datos de la tropa")]
     public DatosTropa datosTropa;
 
+    public SaludPersonaje saludPersonaje;
+
     public void ReiniciarRegistroAccionesGOAP()
     {
         haElegidoStayStillEsteTurno = false;
@@ -62,4 +64,6 @@ public class UnidadHex : MonoBehaviour
                !haEjecutadoOtraAccionEsteTurno &&
                !haRecibidoRecompensaStayStillEsteTurno;
     }
+
+    
 }

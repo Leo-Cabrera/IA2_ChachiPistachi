@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 2525263202369781917}
   - component: {fileID: 8525752196590349003}
   - component: {fileID: -3464434637585970585}
+  - component: {fileID: 3976113992030760188}
   m_Layer: 0
   m_Name: OshawottJugador
   m_TagString: Untagged
@@ -52,6 +53,13 @@ MonoBehaviour:
   coordenadaY: 7
   puntosMovimientoRestantes: 3
   puntosMovimientoMaximos: 3
+  yaSeHaMovido: 0
+  seHaDesplazadoEsteTurno: 0
+  haEvolucionado: 0
+  haElegidoStayStillEsteTurno: 0
+  haEjecutadoOtraAccionEsteTurno: 0
+  haRecibidoRecompensaStayStillEsteTurno: 0
+  datosTropa: {fileID: 3976113992030760188}
 --- !u!212 &2525263202369781917
 SpriteRenderer:
   serializedVersion: 2
@@ -162,3 +170,18 @@ MonoBehaviour:
   sprite1: {fileID: -9059453939817603009, guid: 566d7f698b1a6e848a844e8f606b1e72, type: 3}
   sprite2: {fileID: -7021460225832901760, guid: 37e7b5e8396648b4982a701dada977e2, type: 3}
   sprite3: {fileID: 5517869930166397364, guid: c296202206bfc9947a201da93fc786ce, type: 3}
+--- !u!114 &3976113992030760188
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7207040105007839085}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3fbe84960fecfc24580a0286ae219c06, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DatosTropa
+  nombreTropa: Oshawott
+  tipoTropa: 2
+  nivel: 0

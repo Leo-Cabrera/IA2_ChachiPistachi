@@ -52,6 +52,12 @@ public class ControlUnidades : MonoBehaviour
 
     private void Update()
     {
+        //en cuanto partidainiciada sea true el metodo se ejecutara como siempre
+        if (!GameManager.instance.partidaIniciada)
+        {
+            return;
+        }
+
         if (!GameManager.instance.TurnoJugador())
         {
             if (!unidadesAliadasReiniciadas)
@@ -194,7 +200,9 @@ public class ControlUnidades : MonoBehaviour
     private IEnumerator EsperarMapa()
     {
         yield return new WaitUntil(
-            () => grid != null && grid.mapaCreado
+            () => grid != null && grid.mapaCreado && 
+                  GameManager.instance.partidaIniciada
+                  //comprobamos que inicia la partida (ya hemos comprado) antes de continuar con el metodo
         );
 
         foreach (UnidadHex unidad in tropasJugador)

@@ -18,6 +18,7 @@ GameObject:
   - component: {fileID: 3778943304033310939}
   - component: {fileID: 3125106428952465553}
   - component: {fileID: 2785033800390061884}
+  - component: {fileID: 7998358376482031689}
   m_Layer: 0
   m_Name: HappinyEnemigo
   m_TagString: Untagged
@@ -212,7 +213,12 @@ MonoBehaviour:
   puntosMovimientoRestantes: 3
   puntosMovimientoMaximos: 3
   yaSeHaMovido: 0
-  datosTropa: {fileID: 0}
+  seHaDesplazadoEsteTurno: 0
+  haEvolucionado: 0
+  haElegidoStayStillEsteTurno: 0
+  haEjecutadoOtraAccionEsteTurno: 0
+  haRecibidoRecompensaStayStillEsteTurno: 0
+  datosTropa: {fileID: 7998358376482031689}
 --- !u!212 &3125106428952465553
 SpriteRenderer:
   serializedVersion: 2
@@ -287,3 +293,18 @@ MonoBehaviour:
   sprite1: {fileID: 1632785458915771159, guid: fab0c83b931ecb44680fa2da7c2e5501, type: 3}
   sprite2: {fileID: -8113926205781885161, guid: fe2ab5ff318c6a14d97c2311ce734ec1, type: 3}
   sprite3: {fileID: 5419616470606191230, guid: 647ad243b2a04ea4fb5d6bea3be2a3fc, type: 3}
+--- !u!114 &7998358376482031689
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3899122756539482887}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3fbe84960fecfc24580a0286ae219c06, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DatosTropa
+  nombreTropa: Happiny
+  tipoTropa: 0
+  nivel: 0

@@ -8,6 +8,8 @@ public class GameManager : MonoBehaviour
 
     private bool turnoJugador = true;
 
+    public bool partidaIniciada = true;  //porque tendra que iniciarse una vez terminemos con la tienda
+
     public GameObject btnSigTurno;
 
     [SerializeField] private GameObject btnEvolucionar;
@@ -122,9 +124,20 @@ public class GameManager : MonoBehaviour
         }
     }
 
-    
+    public void IniciarPartida()  //para cambiar de de la tienda a la partida/mapa
+    {
+        partidaIniciada = true;
+        ActualizarInterfaz();
+    }
+
     public void CambiarTurno()
     {
+
+        if (!partidaIniciada)  //si todavia no hemos iniciado la partida
+        {
+            return;  //salimos porque no necesitamos cambiar de turno
+        }
+
         ControlUnidades control = ControlUnidades.instance;
 
         if (turnoJugador &&
@@ -168,22 +181,23 @@ public class GameManager : MonoBehaviour
 
         if (!turnoJugador && temporizador != null)
             temporizador.IniciarTemporizador();
-
-        if (btnEvolucionar != null)
-            btnEvolucionar.SetActive(turnoJugador);
     }
 
 
     private void ActualizarInterfaz()
     {
+        //añadimos partidainiciada porque solo queremos que se vean fuera de la tienda
         if (btnSigTurno != null)
-            btnSigTurno.SetActive(turnoJugador);
+            btnSigTurno.SetActive(partidaIniciada && turnoJugador);
+
+        if (btnEvolucionar != null)
+            btnEvolucionar.SetActive(partidaIniciada && turnoJugador);
 
         if (textoPensando != null)
-            textoPensando.SetActive(!turnoJugador);
+            textoPensando.SetActive(partidaIniciada && !turnoJugador);
 
         if (textoMovRestantes != null)
-            textoMovRestantes.SetActive(turnoJugador);
+            textoMovRestantes.SetActive(partidaIniciada && turnoJugador);
     }
 
     public bool TurnoJugador()

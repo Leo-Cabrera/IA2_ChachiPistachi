@@ -20,6 +20,7 @@ GameObject:
   - component: {fileID: 3778943304033310939}
   - component: {fileID: 3125106428952465553}
   - component: {fileID: 2785033800390061884}
+  - component: {fileID: 1816948674055733895}
   m_Layer: 0
   m_Name: TimburrEnemigo
   m_TagString: Untagged
@@ -270,7 +271,12 @@ MonoBehaviour:
   puntosMovimientoRestantes: 3
   puntosMovimientoMaximos: 3
   yaSeHaMovido: 0
-  datosTropa: {fileID: 0}
+  seHaDesplazadoEsteTurno: 0
+  haEvolucionado: 0
+  haElegidoStayStillEsteTurno: 0
+  haEjecutadoOtraAccionEsteTurno: 0
+  haRecibidoRecompensaStayStillEsteTurno: 0
+  datosTropa: {fileID: 1816948674055733895}
 --- !u!212 &3125106428952465553
 SpriteRenderer:
   serializedVersion: 2
@@ -345,3 +351,18 @@ MonoBehaviour:
   sprite1: {fileID: 4841842703944999608, guid: be96fb57a827a824098649819d8d8420, type: 3}
   sprite2: {fileID: 440607311246798464, guid: b0f96b6d6496a964aba24d754c55a78f, type: 3}
   sprite3: {fileID: 1178322087616233099, guid: b201b7f6baa25164cbc9672621e1c629, type: 3}
+--- !u!114 &1816948674055733895
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3899122756539482887}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3fbe84960fecfc24580a0286ae219c06, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DatosTropa
+  nombreTropa: Timbur
+  tipoTropa: 1
+  nivel: 0

@@ -1,3 +1,4 @@
+
 using UnityEngine;
 using System.Collections.Generic;
 
@@ -20,6 +21,620 @@ public class EvaluadorTactico : MonoBehaviour
     // =========================================================
     // APROXIMACIÓN A ENEMIGOS
     // =========================================================
+
+
+    public List<HexTile> RutaHaciaUnidad(UnidadHex enemigo, UnidadHex objetivo)
+    {
+        if (enemigo == null ||
+            objetivo == null ||
+            grid == null ||
+            movimiento == null ||
+            movimiento.pesosTerreno == null)
+        {
+            return new List<HexTile>();
+        }
+
+        HexTile casillaInicial = grid.ObtenerCasilla(
+            enemigo.coordenadaX,
+            enemigo.coordenadaY
+        );
+
+        HexTile casillaObjetivo = grid.ObtenerCasilla(
+            objetivo.coordenadaX,
+            objetivo.coordenadaY
+        );
+
+        if (casillaInicial == null || casillaObjetivo == null)
+            return new List<HexTile>();
+
+        List<HexTile> casillasAdyacentes =
+            movimiento.ObtenerVecinas(casillaObjetivo);
+
+        if (casillasAdyacentes == null ||
+            casillasAdyacentes.Count == 0)
+        {
+            return new List<HexTile>();
+        }
+
+        List<HexTile> mejorRuta = new List<HexTile>();
+        float menorCoste = float.MaxValue;
+
+        foreach (HexTile casilla in casillasAdyacentes)
+        {
+            if (casilla == null ||
+                !casilla.esTransitable ||
+                movimiento.EstaOcupada(casilla, enemigo))
+            {
+                continue;
+            }
+
+            List<HexTile> ruta = movimiento.CalcularRuta(
+                casillaInicial,
+                casilla,
+                enemigo
+            );
+
+            if (ruta == null || ruta.Count == 0)
+                continue;
+
+            float costeRuta = 0f;
+            bool rutaValida = true;
+
+            for (int i = 1; i < ruta.Count; i++)
+            {
+                int coste = movimiento.pesosTerreno.ObtenerCoste(
+                    enemigo.datosTropa,
+                    ruta[i].tipoTerreno
+                );
+
+                if (coste <= 0)
+                {
+                    rutaValida = false;
+                    break;
+                }
+
+                costeRuta += coste;
+            }
+
+            if (!rutaValida)
+                continue;
+
+            if (costeRuta < menorCoste)
+            {
+                menorCoste = costeRuta;
+                mejorRuta = ruta;
+            }
+        }
+
+        if (debugCostes && mejorRuta.Count > 0)
+        {
+            Debug.Log(
+                "[IA] Ruta hacia unidad elegida. Coste total: " +
+                menorCoste
+            );
+        }
+
+        return mejorRuta;
+    }
+
+
+    public List<HexTile> RutaHaciaTile(UnidadHex enemigo, HexTile objetivo)
+    {
+        if (enemigo == null ||
+            objetivo == null ||
+            grid == null ||
+            movimiento == null ||
+            movimiento.pesosTerreno == null)
+        {
+            return new List<HexTile>();
+        }
+
+        HexTile casillaInicial = grid.ObtenerCasilla(
+            enemigo.coordenadaX,
+            enemigo.coordenadaY
+        );
+
+        if (casillaInicial == null)
+            return new List<HexTile>();
+
+        if (!objetivo.esTransitable ||
+            movimiento.EstaOcupada(objetivo, enemigo))
+        {
+            return new List<HexTile>();
+        }
+
+        if (casillaInicial == objetivo)
+            return new List<HexTile> { casillaInicial };
+
+        List<HexTile> ruta = movimiento.CalcularRuta(
+            casillaInicial,
+            objetivo,
+            enemigo
+        );
+
+        if (ruta == null || ruta.Count == 0)
+            return new List<HexTile>();
+
+        float costeTotal = 0f;
+
+        for (int i = 1; i < ruta.Count; i++)
+        {
+            int coste = movimiento.pesosTerreno.ObtenerCoste(
+                enemigo.datosTropa,
+                ruta[i].tipoTerreno
+            );
+
+            if (coste <= 0)
+                return new List<HexTile>();
+
+            costeTotal += coste;
+        }
+
+        if (debugCostes)
+        {
+            Debug.Log(
+                "[IA] Ruta hacia tile (" +
+                objetivo.coordenadaX + "," +
+                objetivo.coordenadaY +
+                "). Coste total: " + costeTotal
+            );
+        }
+
+        return ruta;
+    }
+
+
+    public UnidadHex ObtenerUnidadObjetivo(UnidadHex enemigo)
+    {
+        if (enemigo == null ||
+            ControlUnidades.instance == null ||
+            ControlUnidades.instance.tropasJugador == null)
+        {
+            return null;
+        }
+
+        List<UnidadHex> objetivos =
+            ControlUnidades.instance.tropasJugador;
+
+        UnidadHex mejorObjetivo = null;
+        float menorCoste = float.MaxValue;
+
+        foreach (UnidadHex objetivo in objetivos)
+        {
+            if (objetivo == null || !objetivo.esJugador)
+                continue;
+
+            List<HexTile> ruta = RutaHaciaUnidad(
+                enemigo,
+                objetivo
+            );
+
+            if (ruta == null || ruta.Count == 0)
+                continue;
+
+            float costeRuta = 0f;
+            bool rutaValida = true;
+
+            for (int i = 1; i < ruta.Count; i++)
+            {
+                int coste = movimiento.pesosTerreno.ObtenerCoste(
+                    enemigo.datosTropa,
+                    ruta[i].tipoTerreno
+                );
+
+                if (coste <= 0)
+                {
+                    rutaValida = false;
+                    break;
+                }
+
+                costeRuta += coste;
+            }
+
+            if (!rutaValida)
+                continue;
+
+            if (costeRuta < menorCoste)
+            {
+                menorCoste = costeRuta;
+                mejorObjetivo = objetivo;
+            }
+        }
+
+        if (debugCostes && mejorObjetivo != null)
+        {
+            Debug.Log(
+                "[IA] Objetivo elegido: " +
+                mejorObjetivo.name +
+                ". Coste de ruta: " + menorCoste
+            );
+        }
+
+        return mejorObjetivo;
+    }
+
+
+    public HexTile ObtenerMonedaObjetivo(UnidadHex enemigo)
+    {
+        if (enemigo == null)
+            return null;
+
+        HexTile monedaObjetivo;
+
+        ElegirRutaHaciaMoneda(
+            enemigo,
+            out monedaObjetivo
+        );
+
+        if (debugCostes && monedaObjetivo != null)
+        {
+            Debug.Log(
+                "[IA] Moneda objetivo seleccionada en (" +
+                monedaObjetivo.coordenadaX + "," +
+                monedaObjetivo.coordenadaY + ")"
+            );
+        }
+
+        return monedaObjetivo;
+    }
+
+
+    public UnidadHex AliadoHeridoMasCercano(UnidadHex enemigo)
+    {
+        if (enemigo == null ||
+            ControlUnidades.instance == null ||
+            ControlUnidades.instance.tropasEnemigas == null ||
+            movimiento == null ||
+            movimiento.pesosTerreno == null)
+        {
+            return null;
+        }
+
+        List<UnidadHex> aliados =
+            ControlUnidades.instance.tropasEnemigas;
+
+        UnidadHex mejorAliado = null;
+        float menorCoste = float.MaxValue;
+
+        foreach (UnidadHex aliado in aliados)
+        {
+            if (aliado == null ||
+                aliado == enemigo ||
+                aliado.esJugador)
+            {
+                continue;
+            }
+
+            SaludPersonaje salud =
+                aliado.GetComponent<SaludPersonaje>();
+
+            if (salud == null)
+                salud = aliado.GetComponentInChildren<SaludPersonaje>();
+
+            if (salud == null)
+                salud = aliado.GetComponentInParent<SaludPersonaje>();
+
+            if (salud == null)
+                continue;
+
+            if (salud.vidaActual >= salud.vidaMaxima)
+                continue;
+
+            List<HexTile> ruta = RutaHaciaUnidad(
+                enemigo,
+                aliado
+            );
+
+            if (ruta == null || ruta.Count == 0)
+                continue;
+
+            float costeRuta = 0f;
+            bool rutaValida = true;
+
+            for (int i = 1; i < ruta.Count; i++)
+            {
+                int coste = movimiento.pesosTerreno.ObtenerCoste(
+                    enemigo.datosTropa,
+                    ruta[i].tipoTerreno
+                );
+
+                if (coste <= 0)
+                {
+                    rutaValida = false;
+                    break;
+                }
+
+                costeRuta += coste;
+            }
+
+            if (!rutaValida)
+                continue;
+
+            if (costeRuta < menorCoste)
+            {
+                menorCoste = costeRuta;
+                mejorAliado = aliado;
+            }
+        }
+
+        if (debugCostes && mejorAliado != null)
+        {
+            Debug.Log(
+                "[IA] Aliado herido elegido: " +
+                mejorAliado.name +
+                ". Coste de ruta: " + menorCoste
+            );
+        }
+
+        return mejorAliado;
+    }
+
+
+    public HexTile CasillaMasLejana(UnidadHex enemigo)
+    {
+        if (enemigo == null ||
+            grid == null ||
+            movimiento == null ||
+            ControlUnidades.instance == null ||
+            ControlUnidades.instance.tropasJugador == null)
+        {
+            return null;
+        }
+
+        List<UnidadHex> tropasJugador =
+            ControlUnidades.instance.tropasJugador;
+
+        if (tropasJugador.Count == 0)
+            return null;
+
+        HexTile casillaActual = grid.ObtenerCasilla(
+            enemigo.coordenadaX,
+            enemigo.coordenadaY
+        );
+
+        if (casillaActual == null)
+            return null;
+
+        int distanciaMinimaActual = int.MaxValue;
+        bool hayObjetivos = false;
+
+        foreach (UnidadHex objetivo in tropasJugador)
+        {
+            if (objetivo == null || !objetivo.esJugador)
+                continue;
+
+            int distancia = DistanciaHex(casillaActual, objetivo);
+
+            if (distancia < distanciaMinimaActual)
+                distanciaMinimaActual = distancia;
+
+            hayObjetivos = true;
+        }
+
+        if (!hayObjetivos)
+            return null;
+
+        Dictionary<HexTile, float> alcanzables =
+            movimiento.CalcularCasillasAlcanzables(
+                enemigo,
+                enemigo.puntosMovimientoRestantes
+            );
+
+        if (alcanzables == null || alcanzables.Count == 0)
+            return null;
+
+        HexTile mejorCasilla = null;
+        int mejorDistanciaMinima = distanciaMinimaActual;
+
+        foreach (KeyValuePair<HexTile, float> par in alcanzables)
+        {
+            HexTile candidata = par.Key;
+
+            if (candidata == null || candidata == casillaActual)
+                continue;
+
+            int distanciaMinima = int.MaxValue;
+
+            foreach (UnidadHex objetivo in tropasJugador)
+            {
+                if (objetivo == null || !objetivo.esJugador)
+                    continue;
+
+                int distancia = DistanciaHex(candidata, objetivo);
+
+                if (distancia < distanciaMinima)
+                    distanciaMinima = distancia;
+            }
+
+            if (distanciaMinima > mejorDistanciaMinima)
+            {
+                mejorDistanciaMinima = distanciaMinima;
+                mejorCasilla = candidata;
+            }
+        }
+
+        if (debugCostes)
+        {
+            if (mejorCasilla != null)
+            {
+                Debug.Log(
+                    "[IA] Huida elegida hacia (" +
+                    mejorCasilla.coordenadaX + "," +
+                    mejorCasilla.coordenadaY +
+                    "). Distancia mínima: " +
+                    mejorDistanciaMinima
+                );
+            }
+            else
+            {
+                Debug.Log(
+                    "[IA] No hay una casilla que permita alejarse " +
+                    "de todas las tropas del jugador."
+                );
+            }
+        }
+
+        return mejorCasilla;
+    }
+
+
+    public HexTile BuscarCuraCercana(UnidadHex enemigo)
+    {
+        if (enemigo == null ||
+            grid == null ||
+            movimiento == null ||
+            movimiento.pesosTerreno == null)
+        {
+            return null;
+        }
+
+        HexTile mejorDestino = null;
+        float menorCoste = float.MaxValue;
+
+        // =====================================================
+        // 1. BUSCAR EL REFUGIO MÁS CERCANO
+        // =====================================================
+
+        if (GestorRefugios.Instancia != null &&
+            GestorRefugios.Instancia.casillasRefugio != null)
+        {
+            List<HexTile> refugios =
+                GestorRefugios.Instancia.casillasRefugio;
+
+            foreach (HexTile refugio in refugios)
+            {
+                if (refugio == null)
+                    continue;
+
+                List<HexTile> ruta = RutaHaciaTile(
+                    enemigo,
+                    refugio
+                );
+
+                if (ruta == null || ruta.Count == 0)
+                    continue;
+
+                float costeRuta = 0f;
+                bool rutaValida = true;
+
+                for (int i = 1; i < ruta.Count; i++)
+                {
+                    int coste = movimiento.pesosTerreno.ObtenerCoste(
+                        enemigo.datosTropa,
+                        ruta[i].tipoTerreno
+                    );
+
+                    if (coste <= 0)
+                    {
+                        rutaValida = false;
+                        break;
+                    }
+
+                    costeRuta += coste;
+                }
+
+                if (!rutaValida)
+                    continue;
+
+                if (costeRuta < menorCoste)
+                {
+                    menorCoste = costeRuta;
+                    mejorDestino = refugio;
+                }
+            }
+        }
+
+        // =====================================================
+        // 2. BUSCAR EL CURANDERO MÁS CERCANO
+        // =====================================================
+
+        if (ControlUnidades.instance != null &&
+            ControlUnidades.instance.tropasEnemigas != null)
+        {
+            List<UnidadHex> aliados =
+                ControlUnidades.instance.tropasEnemigas;
+
+            foreach (UnidadHex aliado in aliados)
+            {
+                if (aliado == null ||
+                    aliado == enemigo ||
+                    aliado.esJugador)
+                {
+                    continue;
+                }
+
+                // Solo los aliados con Heal son curanderos.
+                Heal curandero = aliado.GetComponent<Heal>();
+
+                if (curandero == null)
+                    continue;
+
+                // Buscamos una ruta hasta una casilla adyacente
+                // al curandero, nunca hasta su casilla ocupada.
+                List<HexTile> ruta = RutaHaciaUnidad(
+                    enemigo,
+                    aliado
+                );
+
+                if (ruta == null || ruta.Count == 0)
+                    continue;
+
+                float costeRuta = 0f;
+                bool rutaValida = true;
+
+                for (int i = 1; i < ruta.Count; i++)
+                {
+                    int coste = movimiento.pesosTerreno.ObtenerCoste(
+                        enemigo.datosTropa,
+                        ruta[i].tipoTerreno
+                    );
+
+                    if (coste <= 0)
+                    {
+                        rutaValida = false;
+                        break;
+                    }
+
+                    costeRuta += coste;
+                }
+
+                if (!rutaValida)
+                    continue;
+
+                if (costeRuta < menorCoste)
+                {
+                    menorCoste = costeRuta;
+
+                    // El último elemento de la ruta es la casilla
+                    // libre desde la que podrá recibir la curación.
+                    mejorDestino = ruta[ruta.Count - 1];
+                }
+            }
+        }
+
+        if (debugCostes)
+        {
+            if (mejorDestino != null)
+            {
+                Debug.Log(
+                    "[IA] Destino de curación elegido en (" +
+                    mejorDestino.coordenadaX + "," +
+                    mejorDestino.coordenadaY +
+                    "). Coste de ruta: " + menorCoste
+                );
+            }
+            else
+            {
+                Debug.Log(
+                    "[IA] No se ha encontrado ningún refugio " +
+                    "ni curandero accesible."
+                );
+            }
+        }
+
+        return mejorDestino;
+    }
+
 
     public List<HexTile> ElegirRuta(
         UnidadHex enemigo,
@@ -171,14 +786,12 @@ public class EvaluadorTactico : MonoBehaviour
                 continue;
             }
 
-            // Si la unidad ya está en la casilla de la moneda.
             if (casilla == casillaInicial)
             {
                 monedaObjetivo = casilla;
                 return new List<HexTile> { casillaInicial };
             }
 
-            // Calculamos la ruta A* hasta la moneda.
             List<HexTile> ruta = movimiento.CalcularRuta(
                 casillaInicial,
                 casilla,
@@ -190,7 +803,6 @@ public class EvaluadorTactico : MonoBehaviour
 
             float costeRuta = 0f;
 
-            // Calculamos el coste completo de la ruta.
             for (int i = 1; i < ruta.Count; i++)
             {
                 int coste = movimiento.pesosTerreno.ObtenerCoste(

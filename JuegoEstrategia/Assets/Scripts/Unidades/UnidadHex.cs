@@ -15,6 +15,7 @@ public class UnidadHex : MonoBehaviour
     public int puntosMovimientoMaximos = 0;
     public bool yaSeHaMovido = false;
 
+
     public bool seHaDesplazadoEsteTurno = false;
     public bool haEvolucionado = false;
 

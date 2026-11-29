@@ -38,6 +38,7 @@ public class ControlUnidades : MonoBehaviour
     private HashSet<GAgent> agentesPendientes = new HashSet<GAgent>();
 
     [HideInInspector] public bool esTurnoJugador = true;
+    [HideInInspector] public bool unidadesColocadas = false;
     [HideInInspector] public bool turnoEnemigoEnCurso = false;
 
     private void Awake()
@@ -87,14 +88,33 @@ public class ControlUnidades : MonoBehaviour
                 UnidadHex unidad =
                     impacto.GetComponentInParent<UnidadHex>();
 
-                if (unidad != null &&
-                    unidad.esJugador &&
-                    !unidad.yaSeHaMovido)
+
+                if (unidad != null && unidad.esJugador)
                 {
-                    unidadSeleccionada = true;
-                    MostrarCasillasMovimiento(unidad);
+                    // Buscar el componente de vida del personaje
+                    SaludPersonaje salud =
+                        unidad.GetComponent<SaludPersonaje>();
+
+                    // Mostrar la vida del personaje seleccionado
+                    if (salud != null && ControladorVida.Instancia != null)
+                    {
+                        ControladorVida.Instancia.SeleccionarPersonaje(salud);
+                    }
+                    else
+                    {
+                        Debug.LogWarning("No se ha encontrado SaludPersonaje o ControladorVida");
+                    }
+
+                    // Si todavía puede moverse, mostrar sus casillas
+                    if (!unidad.yaSeHaMovido)
+                    {
+                        unidadSeleccionada = true;
+                        MostrarCasillasMovimiento(unidad);
+                    }
+
                     return;
                 }
+
             }
 
             // Si no se ha seleccionado otra unidad,
@@ -128,6 +148,10 @@ public class ControlUnidades : MonoBehaviour
                         return;
                     }
                 }
+            }
+            if (ControladorVida.Instancia != null)
+            {
+                ControladorVida.Instancia.DeseleccionarPersonaje();
             }
         }
     }
@@ -208,6 +232,7 @@ public class ControlUnidades : MonoBehaviour
 
         GetComponent<MapaInfluencia>()
             ?.CalcularMapaInfluencia();
+        unidadesColocadas = true;
     }
 
     private void ColocarUnidad(UnidadHex unidad)
@@ -367,6 +392,23 @@ public class ControlUnidades : MonoBehaviour
         unidad.coordenadaX = destino.coordenadaX;
         unidad.coordenadaY = destino.coordenadaY;
 
+        Debug.Log("PRUEBA 1: El movimiento ha terminado. Unidad: " + unidad.name);
+
+        // Comprobar si existe el gestor de refugios.
+        if (GestorRefugios.Instancia != null)
+        {
+            Debug.Log("PRUEBA 2: Se ha encontrado el GestorRefugios.");
+
+            GestorRefugios.Instancia.ComprobarLlegada(
+                unidad,
+                destino
+            );
+        }
+        else
+        {
+            Debug.LogError("PRUEBA 2: NO se encuentra GestorRefugios.Instancia.");
+        }
+
         if (unidad.esJugador)
         {
             unidad.RegistrarAccionGOAP(false);
@@ -412,6 +454,11 @@ public class ControlUnidades : MonoBehaviour
             return;
 
         unidadSeleccionada = false;
+
+        if (ControladorVida.Instancia != null)
+        {
+            ControladorVida.Instancia.DeseleccionarPersonaje();
+        }
 
         if (unidadActual != null)
         {

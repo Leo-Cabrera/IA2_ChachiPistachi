@@ -109,8 +109,10 @@ MonoBehaviour:
   coordenadaY: 0
   tipoTerreno: 0
   esTransitable: 1
+  monedaEnCasilla: {fileID: 0}
   costeMovimiento: 1
   spriteRenderer: {fileID: 0}
+  idZonaTerreno: 0
 --- !u!60 &-2481726939429721863
 PolygonCollider2D:
   m_ObjectHideFlags: 0

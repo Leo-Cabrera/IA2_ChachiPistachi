@@ -6,6 +6,28 @@ public class MovimientoHex : MonoBehaviour
     public HexGrid grid;
     public PesosTerreno pesosTerreno;
 
+    private Dictionary<HexTile, EstadoMovimiento> estadosAlcanzables = new Dictionary<HexTile, EstadoMovimiento>();
+
+    private class EstadoMovimiento
+    {
+        public HexTile casilla;
+        public int[] casillasPorTerreno = new int[4];
+        public float coste;
+        public EstadoMovimiento padre;
+    }
+
+    private int ObtenerIndiceTerreno(TipoTerreno terreno)
+    {
+        switch (terreno)
+        {
+            case TipoTerreno.Planta: return 0;
+            case TipoTerreno.Tierra: return 1;
+            case TipoTerreno.Fuego: return 2;
+            case TipoTerreno.Agua: return 3;
+            default: return -1;
+        }
+    }
+
     public List<HexTile> ObtenerVecinas(HexTile casilla)
     {
         List<HexTile> vecinas = new List<HexTile>();
@@ -30,6 +52,9 @@ public class MovimientoHex : MonoBehaviour
     // El presupuesto se pasa explícitamente: no depende de puntosMovimientoRestantes
     public Dictionary<HexTile, float> CalcularCasillasAlcanzables(UnidadHex unidad, float presupuesto)
     {
+
+        if (UsaLimitesPorTerreno(unidad.datosTropa)) return CalcularCasillasConLimites(unidad);
+
         Dictionary<HexTile, float> alcanzables = new Dictionary<HexTile, float>();
         List<HexTile> pendientes = new List<HexTile>();
 
@@ -58,6 +83,7 @@ public class MovimientoHex : MonoBehaviour
 
                 float nuevoCoste = alcanzables[actual] + coste;
                 if (nuevoCoste > presupuesto) continue;
+
 
                 if (!alcanzables.ContainsKey(vecina) || nuevoCoste < alcanzables[vecina])
                 {
@@ -190,6 +216,117 @@ public class MovimientoHex : MonoBehaviour
 
         ruta.Reverse();
 
+        return ruta;
+    }
+
+    private bool UsaLimitesPorTerreno(DatosTropa tropa)
+    {
+        if (tropa == null) return false;
+
+        return tropa.tipoTropa == TipoTropa.Oshawott ||
+            tropa.tipoTropa == TipoTropa.Fennekin ||
+            tropa.tipoTropa == TipoTropa.Turtwig;
+    }
+
+    private Dictionary<HexTile, float> CalcularCasillasConLimites(UnidadHex unidad)
+    {
+        Dictionary<HexTile, float> alcanzables = new Dictionary<HexTile, float>();
+        List<EstadoMovimiento> pendientes = new List<EstadoMovimiento>();
+        List<EstadoMovimiento> procesados = new List<EstadoMovimiento>();
+
+        HexTile inicio = grid.ObtenerCasilla(unidad.coordenadaX, unidad.coordenadaY);
+        if (inicio == null) return alcanzables;
+
+        EstadoMovimiento estadoInicial = new EstadoMovimiento();
+        estadoInicial.casilla = inicio;
+        estadoInicial.coste = 0;
+
+        estadosAlcanzables.Clear();
+        estadosAlcanzables[inicio] = estadoInicial;
+
+        pendientes.Add(estadoInicial);
+        alcanzables[inicio] = 0;
+
+        while (pendientes.Count > 0)
+        {
+            EstadoMovimiento actual = pendientes[0];
+
+            foreach (EstadoMovimiento estado in pendientes)
+                if (estado.coste < actual.coste) actual = estado;
+
+            pendientes.Remove(actual);
+            procesados.Add(actual);
+
+            foreach (HexTile vecina in ObtenerVecinas(actual.casilla))
+            {
+                if (!vecina.esTransitable || EstaOcupada(vecina, unidad)) continue;
+
+                int indice = ObtenerIndiceTerreno(vecina.tipoTerreno);
+                if (indice < 0) continue;
+
+                int limite = pesosTerreno.ObtenerLimiteTerreno(unidad.datosTropa, vecina.tipoTerreno);
+                if (limite <= 0 || actual.casillasPorTerreno[indice] >= limite) continue;
+
+                EstadoMovimiento nuevo = new EstadoMovimiento();
+                nuevo.casilla = vecina;
+                nuevo.casillasPorTerreno = (int[])actual.casillasPorTerreno.Clone();
+                nuevo.casillasPorTerreno[indice]++;
+                nuevo.coste = actual.coste + 1;
+                nuevo.padre = actual;
+
+                if (!alcanzables.ContainsKey(vecina) || nuevo.coste < alcanzables[vecina])
+                {
+                    alcanzables[vecina] = nuevo.coste;
+                    estadosAlcanzables[vecina] = nuevo;
+                }
+                if (nuevo.casillasPorTerreno[indice] < limite &&
+                    !ExisteEstado(pendientes, nuevo) &&
+                    !ExisteEstado(procesados, nuevo))
+                {
+                    pendientes.Add(nuevo);
+                }
+            }
+        }
+
+        return alcanzables;
+    }
+
+
+    private bool ExisteEstado(List<EstadoMovimiento> estados, EstadoMovimiento nuevo)
+    {
+        foreach (EstadoMovimiento estado in estados)
+        {
+            if (estado.casilla != nuevo.casilla) continue;
+
+            bool iguales = true;
+
+            for (int i = 0; i < 4; i++)
+                if (estado.casillasPorTerreno[i] != nuevo.casillasPorTerreno[i])
+                    iguales = false;
+
+            if (iguales) return true;
+        }
+
+        return false;
+    }
+
+
+    public List<HexTile> ObtenerRutaMovimiento(HexTile destino)
+    {
+        List<HexTile> ruta = new List<HexTile>();
+
+        if (destino == null || !estadosAlcanzables.ContainsKey(destino))
+            return ruta;
+
+        EstadoMovimiento actual = estadosAlcanzables[destino];
+
+        while (actual != null)
+        {
+            ruta.Add(actual.casilla);
+            actual = actual.padre;
+        }
+
+        ruta.Reverse();
         return ruta;
     }
 }

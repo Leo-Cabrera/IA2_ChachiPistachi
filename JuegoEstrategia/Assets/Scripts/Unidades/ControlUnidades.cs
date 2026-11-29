@@ -171,9 +171,10 @@ public class ControlUnidades : MonoBehaviour
             return;
         }
 
-        datos.nivel++;  //sumamos de nivel a la tropa actual porque hemos evolucionado
-        sprites.ActualizarSpriteSegunNivel();  //actualizamos el sprite segun el nivel al que hayamos evolucionado
-
+        datos.nivel++;  // Sumamos un nivel a la tropa
+        MovimientoHex movimiento = GetComponent<MovimientoHex>();
+        unidadActual.puntosMovimientoMaximos = movimiento.pesosTerreno.ObtenerPresupuesto(datos);
+        sprites.ActualizarSpriteSegunNivel();  // Actualizamos el sprite
         unidadActual.haEvolucionado = true;  //se cambia a true porque inicialmente estaba en false
         unidadActual.RegistrarAccionGOAP(false);
 
@@ -311,13 +312,17 @@ public class ControlUnidades : MonoBehaviour
         return Mathf.Max(1, Mathf.CeilToInt(coste));
     }
 
-    public IEnumerator MoverUnidad(
-        UnidadHex unidad,
-        HexTile destino)
-    {
+   public IEnumerator MoverUnidad(UnidadHex unidad, HexTile destino)
+   {
         if (unidad == null || destino == null)
         {
             movimientoEnCurso = false;
+            yield break;
+        }
+
+        if (unidad.datosTropa.tipoTropa == TipoTropa.Oshawott || unidad.datosTropa.tipoTropa == TipoTropa.Fennekin || unidad.datosTropa.tipoTropa == TipoTropa.Turtwig)
+        {
+            yield return StartCoroutine(MoverUnidadPorRuta(unidad, destino));
             yield break;
         }
 
@@ -390,6 +395,56 @@ public class ControlUnidades : MonoBehaviour
         if (gestorMonedas != null)
             gestorMonedas.RecogerMoneda(destino, unidad);
 
+        ActualizarTextoPuntos();
+
+        movimientoEnCurso = false;
+    }
+
+    private IEnumerator MoverUnidadPorRuta(UnidadHex unidad, HexTile destino)
+    {
+        MovimientoHex movimiento = GetComponent<MovimientoHex>();
+        movimiento.CalcularCasillasAlcanzables(unidad, unidad.puntosMovimientoRestantes);
+        List<HexTile> ruta = movimiento.ObtenerRutaMovimiento(destino);
+
+        if (ruta == null || ruta.Count <= 1)
+        {
+            movimientoEnCurso = false;
+            yield break;
+        }
+
+        for (int i = 1; i < ruta.Count; i++)
+        {
+            HexTile casilla = ruta[i];
+
+            Vector3 inicio = unidad.transform.position;
+            Vector3 final = casilla.transform.position;
+
+            float duracion = 0.3f;
+            float tiempo = 0f;
+
+            while (tiempo < duracion)
+            {
+                tiempo += Time.deltaTime;
+                unidad.transform.position = Vector3.Lerp(inicio, final, tiempo / duracion);
+                yield return null;
+            }
+
+            unidad.transform.position = final;
+            unidad.coordenadaX = casilla.coordenadaX;
+            unidad.coordenadaY = casilla.coordenadaY;
+
+            if (gestorMonedas != null)
+                gestorMonedas.RecogerMoneda(casilla, unidad);
+        }
+
+        unidad.seHaDesplazadoEsteTurno = true;
+        unidad.puntosMovimientoRestantes = 0;
+
+        if (unidad.esJugador)
+            unidad.RegistrarAccionGOAP(false);
+
+        ActualizarColorUnidad(unidad);
+        GetComponent<MapaInfluencia>()?.CalcularMapaInfluencia();
         ActualizarTextoPuntos();
 
         movimientoEnCurso = false;

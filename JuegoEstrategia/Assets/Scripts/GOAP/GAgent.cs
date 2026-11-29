@@ -114,11 +114,19 @@ public class GAgent : MonoBehaviour
             return;
         }
 
-        // Si se han agotado los puntos, termina el turno.
-        if (unidad.puntosMovimientoRestantes <= 0 )
+    
+        // Si no quedan puntos de movimiento,
+        // comprobamos si todavía puede atacar.
+        if (unidad.puntosMovimientoRestantes <= 0)
         {
-            FinishTurn();
-            return;
+            RefreshBeliefs();
+
+            if (!beliefs.HasState("preparadoAtacar") ||
+                unidad.yaHaAtacadoEsteTurno)
+            {
+                FinishTurn();
+                return;
+            }
         }
 
         // Si no quedan acciones en el plan, comprobamos el objetivo.
@@ -261,13 +269,14 @@ public class GAgent : MonoBehaviour
         else
             beliefs.RemoveState("puedeMoverse");
 
-        if (EnemigoAlLado())
+        if (EnemigoAlLado() && !unidad.yaHaAtacadoEsteTurno)
         {
             beliefs.SetState("preparadoAtacar", 1);
         }
-        else beliefs.RemoveState("preparadoAtacar");
-
-
+        else
+        {
+            beliefs.RemoveState("preparadoAtacar");
+        }
     }
 
     private bool EnemigoAlLado()

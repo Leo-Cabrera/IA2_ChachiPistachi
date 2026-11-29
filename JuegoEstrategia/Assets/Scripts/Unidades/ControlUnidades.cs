@@ -3,6 +3,7 @@ using UnityEngine;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine.InputSystem;
+using UnityEngine.EventSystems;
 
 public class ControlUnidades : MonoBehaviour
 {
@@ -41,6 +42,11 @@ public class ControlUnidades : MonoBehaviour
     [HideInInspector] public bool unidadesColocadas = false;
     [HideInInspector] public bool turnoEnemigoEnCurso = false;
 
+    [Header("Combate")]
+    public GameObject btnAtacar;
+
+    private UnidadHex objetivoSeleccionado;
+
     private void Awake()
     {
         instance = this;
@@ -51,13 +57,11 @@ public class ControlUnidades : MonoBehaviour
         StartCoroutine(EsperarMapa());
     }
 
+    
     private void Update()
     {
-        //en cuanto partidainiciada sea true el metodo se ejecutara como siempre
         if (!GameManager.instance.partidaIniciada)
-        {
             return;
-        }
 
         if (!GameManager.instance.TurnoJugador())
         {
@@ -76,90 +80,181 @@ public class ControlUnidades : MonoBehaviour
         if (!esTurnoJugador)
             return;
 
-        if (Mouse.current != null &&
-            Mouse.current.leftButton.wasPressedThisFrame)
+        if (Mouse.current == null ||
+            !Mouse.current.leftButton.wasPressedThisFrame)
+            return;
+        
+        if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject())
         {
-            ActualizarTextoPuntos();
+            return;
+        }
 
-            Vector2 posicionMouse = Camera.main.ScreenToWorldPoint(
-                Mouse.current.position.ReadValue()
-            );
+        ActualizarTextoPuntos();
 
-            Collider2D[] impactos =
-                Physics2D.OverlapPointAll(posicionMouse);
+        Vector2 posicionMouse = Camera.main.ScreenToWorldPoint(
+            Mouse.current.position.ReadValue()
+        );
 
-            // Primero comprobamos si se ha seleccionado una unidad.
+        Collider2D[] impactos =
+            Physics2D.OverlapPointAll(posicionMouse);
+
+        // Buscamos primero si hemos pulsado una unidad.
+        UnidadHex unidadPulsada = null;
+
+        foreach (Collider2D impacto in impactos)
+        {
+            UnidadHex unidad =
+                impacto.GetComponentInParent<UnidadHex>();
+
+            if (unidad != null)
+            {
+                unidadPulsada = unidad;
+                break;
+            }
+        }
+
+        // Si hemos pulsado una unidad aliada.
+        if (unidadPulsada != null && unidadPulsada.esJugador)
+        {
+            if (objetivoSeleccionado != null)
+            {
+                objetivoSeleccionado.GetComponent<GlowUnidad>()
+                    ?.SetGlow(false);
+
+                objetivoSeleccionado = null;
+            }
+
+            if (unidadActual != null && unidadActual != unidadPulsada)
+            {
+                unidadActual.GetComponent<GlowUnidad>()
+                    ?.SetGlow(false);
+            }
+
+            OcultarBotonAtacar();
+
+            unidadActual = unidadPulsada;
+            unidadSeleccionada = true;
+
+            SaludPersonaje salud =
+                unidadPulsada.GetComponent<SaludPersonaje>();
+
+            if (salud != null && ControladorVida.Instancia != null)
+            {
+                ControladorVida.Instancia.SeleccionarPersonaje(salud);
+            }
+
+            if (!unidadPulsada.yaSeHaMovido &&
+                unidadPulsada.puntosMovimientoRestantes > 0)
+            {
+                MostrarCasillasMovimiento(unidadPulsada);
+            }
+            else
+            {
+                LimpiarPuntosMovimiento();
+
+                unidadPulsada.GetComponent<GlowUnidad>()
+                    ?.SetGlow(true);
+
+                casillasAlcanzables = null;
+                ActualizarTextoPuntos();
+            }
+
+            return;
+        }
+
+        // Si hemos pulsado un enemigo.
+        if (unidadPulsada != null && !unidadPulsada.esJugador)
+        {
+            if (objetivoSeleccionado != null &&
+                objetivoSeleccionado != unidadPulsada)
+            {
+                objetivoSeleccionado.GetComponent<GlowUnidad>()
+                    ?.SetGlow(false);
+            }
+
+            objetivoSeleccionado = unidadPulsada;
+
+            objetivoSeleccionado.GetComponent<GlowUnidad>()
+                ?.SetGlow(true);
+
+            SaludPersonaje salud =
+                objetivoSeleccionado.GetComponent<SaludPersonaje>();
+
+            if (salud != null && ControladorVida.Instancia != null)
+            {
+                ControladorVida.Instancia.SeleccionarPersonaje(salud);
+            }
+
+            if (unidadActual != null &&
+                PuedeAtacarObjetivo(unidadActual, objetivoSeleccionado))
+            {
+                if (btnAtacar != null)
+                    btnAtacar.SetActive(true);
+            }
+            else
+            {
+                if (btnAtacar != null)
+                    btnAtacar.SetActive(false);
+            }
+
+            return;
+        }
+
+        // Si hemos pulsado una casilla alcanzable, movemos la unidad.
+        if (unidadSeleccionada && unidadActual != null)
+        {
             foreach (Collider2D impacto in impactos)
             {
-                UnidadHex unidad =
-                    impacto.GetComponentInParent<UnidadHex>();
+                HexTile casilla =
+                    impacto.GetComponentInParent<HexTile>();
 
-
-                if (unidad != null && unidad.esJugador)
+                if (casilla != null &&
+                    casillasAlcanzables != null &&
+                    casillasAlcanzables.ContainsKey(casilla))
                 {
-                    // Buscar el componente de vida del personaje
-                    SaludPersonaje salud =
-                        unidad.GetComponent<SaludPersonaje>();
+                    movimientoEnCurso = true;
 
-                    // Mostrar la vida del personaje seleccionado
-                    if (salud != null && ControladorVida.Instancia != null)
-                    {
-                        ControladorVida.Instancia.SeleccionarPersonaje(salud);
-                    }
-                    else
-                    {
-                        Debug.LogWarning("No se ha encontrado SaludPersonaje o ControladorVida");
-                    }
+                    unidadActual.yaSeHaMovido = true;
+                    unidadesAliadasReiniciadas = false;
 
-                    // Si todav�a puede moverse, mostrar sus casillas
-                    if (!unidad.yaSeHaMovido)
-                    {
-                        unidadSeleccionada = true;
-                        MostrarCasillasMovimiento(unidad);
-                    }
+                    unidadActual.GetComponent<GlowUnidad>()
+                        ?.SetGlow(false);
+
+                    StartCoroutine(
+                        MoverUnidad(unidadActual, casilla)
+                    );
+
+                    unidadSeleccionada = false;
+                    LimpiarPuntosMovimiento();
 
                     return;
                 }
-
-            }
-
-            // Si no se ha seleccionado otra unidad,
-            // comprobamos si se ha pulsado una casilla alcanzable.
-            if (unidadSeleccionada && unidadActual != null)
-            {
-                foreach (Collider2D impacto in impactos)
-                {
-                    HexTile casilla =
-                        impacto.GetComponentInParent<HexTile>();
-
-                    if (casilla != null &&
-                        casillasAlcanzables != null &&
-                        casillasAlcanzables.ContainsKey(casilla))
-                    {
-                        movimientoEnCurso = true;
-
-                        unidadActual.yaSeHaMovido = true;
-                        unidadesAliadasReiniciadas = false;
-
-                        unidadActual.GetComponent<GlowUnidad>()
-                            ?.SetGlow(false);
-
-                        StartCoroutine(
-                            MoverUnidad(unidadActual, casilla)
-                        );
-
-                        unidadSeleccionada = false;
-                        LimpiarPuntosMovimiento();
-
-                        return;
-                    }
-                }
-            }
-            if (ControladorVida.Instancia != null)
-            {
-                ControladorVida.Instancia.DeseleccionarPersonaje();
             }
         }
+
+        // Si hemos pulsado cualquier otra cosa, deseleccionamos.
+        if (objetivoSeleccionado != null)
+        {
+            objetivoSeleccionado.GetComponent<GlowUnidad>()
+                ?.SetGlow(false);
+
+            objetivoSeleccionado = null;
+        }
+
+        if (unidadActual != null)
+        {
+            unidadActual.GetComponent<GlowUnidad>()
+                ?.SetGlow(false);
+        }
+
+        unidadActual = null;
+        unidadSeleccionada = false;
+
+        OcultarBotonAtacar();
+        LimpiarPuntosMovimiento();
+
+        if (ControladorVida.Instancia != null)
+            ControladorVida.Instancia.DeseleccionarPersonaje();
     }
 
     public void Evolucionar()
@@ -592,6 +687,8 @@ public class ControlUnidades : MonoBehaviour
         if (turnoEnemigoEnCurso)
             return;
 
+        OcultarBotonAtacar();
+
         unidadSeleccionada = false;
 
         if (ControladorVida.Instancia != null)
@@ -731,6 +828,7 @@ public class ControlUnidades : MonoBehaviour
             unidad.puntosMovimientoRestantes = presupuesto;
             unidad.yaSeHaMovido = false;
             unidad.seHaDesplazadoEsteTurno = false;
+            unidad.yaHaAtacadoEsteTurno = false;
 
             ActualizarColorUnidad(unidad);
         }
@@ -757,4 +855,196 @@ public class ControlUnidades : MonoBehaviour
         // el turno del jugador y comience el de la IA.
         unidadesAliadasReiniciadas = false;
     }
+
+    public bool EjecutarAtaque(UnidadHex atacante, UnidadHex objetivo)
+    {
+        if (atacante == null || objetivo == null)
+            return false;
+
+        if (atacante.esJugador == objetivo.esJugador)
+            return false;
+
+        if (atacante.yaHaAtacadoEsteTurno)
+            return false;
+
+        SaludPersonaje saludObjetivo = objetivo.GetComponent<SaludPersonaje>();
+
+        if (saludObjetivo == null || saludObjetivo.vidaActual <= 0)
+            return false;
+
+        MovimientoHex movimiento = GetComponent<MovimientoHex>();
+
+        if (movimiento == null || grid == null)
+            return false;
+
+        HexTile casillaAtacante = grid.ObtenerCasilla(atacante.coordenadaX, atacante.coordenadaY );
+
+        HexTile casillaObjetivo = grid.ObtenerCasilla( objetivo.coordenadaX, objetivo.coordenadaY);
+
+        if (casillaAtacante == null || casillaObjetivo == null)
+            return false;
+
+        List<HexTile> vecinas = movimiento.ObtenerVecinas(casillaAtacante);
+
+        if (!vecinas.Contains(casillaObjetivo))
+        {
+            Debug.Log("El enemigo está fuera del alcance.");
+            return false;
+        }
+
+        int dañoFinal = CalcularDañoAtaque(atacante, objetivo);
+
+        if (dañoFinal <= 0)
+        {
+            Debug.Log("Esta unidad no puede atacar.");
+            return false;
+        }
+
+        saludObjetivo.RecibirAtaque(dañoFinal);
+        atacante.yaHaAtacadoEsteTurno = true;
+
+        Debug.Log("Daño realizado: " + dañoFinal);
+
+        atacante.yaHaAtacadoEsteTurno = true;
+
+        Debug.Log(atacante.datosTropa.nombreTropa + " ha atacado a " + objetivo.datosTropa.nombreTropa);
+
+        return true;
+    }
+
+    private int CalcularDañoAtaque(UnidadHex atacante, UnidadHex objetivo)
+    {
+        int dañoBase = atacante.dañoAtaque;
+        float multiplicador = 1f;
+
+        switch (atacante.datosTropa.tipoTropa)
+        {
+            case TipoTropa.Happiny:
+                return 0;
+
+            case TipoTropa.Timbur:
+                multiplicador = 1.4f;
+                break;
+
+            case TipoTropa.Fennekin:
+                if (objetivo.datosTropa.tipoTropa == TipoTropa.Turtwig)
+                    multiplicador = 1.2f;
+                break;
+
+            case TipoTropa.Turtwig:
+                if (objetivo.datosTropa.tipoTropa == TipoTropa.Oshawott)
+                    multiplicador = 1.2f;
+                break;
+
+            case TipoTropa.Oshawott:
+                if (objetivo.datosTropa.tipoTropa == TipoTropa.Fennekin)
+                    multiplicador = 1.2f;
+                break;
+        }
+
+        return Mathf.RoundToInt(dañoBase * multiplicador);
+    }
+
+    private void OcultarBotonAtacar()
+    {
+        if (btnAtacar != null)
+            btnAtacar.SetActive(false);
+
+        objetivoSeleccionado = null;
+    }
+
+    public void AtacarObjetivoSeleccionado()
+    {
+        Debug.Log("BOTÓN ATACAR PULSADO");
+
+        if (unidadActual == null)
+        {
+            Debug.LogError("No hay atacante seleccionado.");
+            return;
+        }
+
+        if (objetivoSeleccionado == null)
+        {
+            Debug.LogError("No hay objetivo seleccionado.");
+            return;
+        }
+
+        Debug.Log("Atacante: " + unidadActual.name);
+        Debug.Log("Objetivo: " + objetivoSeleccionado.name);
+
+        if (!PuedeAtacarObjetivo(unidadActual, objetivoSeleccionado))
+        {
+            Debug.LogWarning("No se puede atacar a este objetivo.");
+            return;
+        }
+
+        bool ataqueRealizado = EjecutarAtaque(
+            unidadActual,
+            objetivoSeleccionado
+        );
+
+        if (!ataqueRealizado)
+        {
+            Debug.LogError("EjecutarAtaque ha devuelto false.");
+            return;
+        }
+
+        Debug.Log("¡ATAQUE REALIZADO CORRECTAMENTE!");
+
+        objetivoSeleccionado.GetComponent<GlowUnidad>()
+            ?.SetGlow(false);
+
+        OcultarBotonAtacar();
+
+        if (ControladorVida.Instancia != null)
+            ControladorVida.Instancia.DeseleccionarPersonaje();
+    }
+
+
+    private bool PuedeAtacarObjetivo( UnidadHex atacante, UnidadHex objetivo)
+    {
+        if (atacante == null || objetivo == null)
+            return false;
+
+        if (atacante.esJugador == objetivo.esJugador)
+            return false;
+
+        if (atacante.yaHaAtacadoEsteTurno)
+            return false;
+
+        if (atacante.datosTropa == null ||
+            objetivo.datosTropa == null)
+            return false;
+
+        if (atacante.datosTropa.tipoTropa == TipoTropa.Happiny)
+            return false;
+
+        SaludPersonaje salud =
+            objetivo.GetComponent<SaludPersonaje>();
+
+        if (salud == null || salud.vidaActual <= 0)
+            return false;
+
+        MovimientoHex movimiento = GetComponent<MovimientoHex>();
+
+        if (movimiento == null || grid == null)
+            return false;
+
+        HexTile casillaAtacante = grid.ObtenerCasilla(
+            atacante.coordenadaX,
+            atacante.coordenadaY
+        );
+
+        HexTile casillaObjetivo = grid.ObtenerCasilla(
+            objetivo.coordenadaX,
+            objetivo.coordenadaY
+        );
+
+        if (casillaAtacante == null || casillaObjetivo == null)
+            return false;
+
+        return movimiento.ObtenerVecinas(casillaAtacante)
+            .Contains(casillaObjetivo);
+    }
+
 }

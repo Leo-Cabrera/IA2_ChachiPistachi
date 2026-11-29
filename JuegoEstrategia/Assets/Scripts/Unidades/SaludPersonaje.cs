@@ -53,6 +53,22 @@ public class SaludPersonaje : MonoBehaviour
 
     public void RecibirAtaque(int value)
     {
-        vidaActual -= value;
+        if (vidaActual <= 0 || value <= 0)
+            return;
+
+        vidaActual = Mathf.Max(0, vidaActual - value);
+
+        if (ControladorVida.Instancia != null)
+        {
+            ControladorVida.Instancia.ActualizarSiSeleccionado(this);
+        }
+
+        Debug.Log("Daño recibido: " + value);
+        Debug.Log("Vida restante: " + vidaActual);
+
+        if (vidaActual == 0)
+        {
+            Debug.Log(gameObject.name + " ha sido derrotado.");
+        }
     }
 }

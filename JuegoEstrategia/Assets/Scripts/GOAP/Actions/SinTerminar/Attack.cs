@@ -1,38 +1,58 @@
-
 using UnityEngine;
-using System.Collections;
-using System.Collections.Generic;
 
 public class Attack : GAction
 {
+    private bool ataqueRealizado;
+
     public override bool PrePerform()
     {
-        return base.unidad != null &&
-               agent.beliefs.HasState("puedeMoverse")&&
-               agent.beliefs.HasState("preparadoAtacar");
+        if (unidad == null || agent == null)
+            return false;
+
+        if (agent.objetivoUnidad == null)
+            return false;
+
+        if (unidad.yaHaAtacadoEsteTurno)
+            return false;
+
+        if (unidad.datosTropa.tipoTropa == TipoTropa.Happiny)
+            return false;
+
+        return agent.beliefs.HasState("preparadoAtacar");
     }
 
     public override bool PostPerform()
     {
         agent.RefreshBeliefs();
+
+        agent.beliefs.RemoveState("preparadoAtacar");
         agent.beliefs.RemoveState("turnoIntacto");
-        unidad.yaSeHaMovido = true;
+
         return true;
     }
-
 
     public override void IniciateAction()
     {
         finished = false;
-        Debug.Log(base.unidad.datosTropa.nombreTropa + " Ha atacado");
+        ataqueRealizado = false;
 
-        SaludPersonaje saludEnemigo = base.agent.objetivoUnidad.saludPersonaje;
-
-        if(saludEnemigo != null)
+        if (ControlUnidades.instance != null)
         {
-            //saludEnemigo.RecibirAtaque()
+            ataqueRealizado = ControlUnidades.instance.EjecutarAtaque(
+                unidad,
+                agent.objetivoUnidad
+            );
+
+            if (ataqueRealizado)
+            {
+                Debug.Log(unidad.datosTropa.nombreTropa + " ha atacado.");
+            }
+            else
+            {
+                Debug.LogWarning("La IA no ha podido realizar el ataque.");
+            }
         }
- 
+
         finished = true;
     }
 }

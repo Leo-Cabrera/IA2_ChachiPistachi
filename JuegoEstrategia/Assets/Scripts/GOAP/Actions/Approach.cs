@@ -125,10 +125,11 @@ public class Approach : GAction
                 break;
         }
 
-        Debug.Log(
-            base.unidad.datosTropa.nombreTropa +
-            " ha terminado su aproximación."
-        );
+        ActualizarPreparadoAtacar();
+
+        agent.RefreshBeliefs();
+
+        Debug.Log( base.unidad.datosTropa.nombreTropa + " ha terminado su aproximación." );
 
         finished = true;
     }

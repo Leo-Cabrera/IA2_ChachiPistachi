@@ -21,6 +21,8 @@ public class TIMBURR : GAgent
 
         SubGoal huir = new SubGoal("Huir", 1, false);
         goals.Add(huir, 2);
-        
+
+        SubGoal patrullar = new SubGoal("Patrullar", 1, false);
+        goals.Add(patrullar, 0);
     }
 }

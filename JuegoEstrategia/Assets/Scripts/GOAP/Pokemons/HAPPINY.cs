@@ -19,5 +19,7 @@ public class HAPPINY : GAgent
         SubGoal curarse = new SubGoal("Curarse", 1, false);
         goals.Add(curarse, 2);
 
+        SubGoal patrullar = new SubGoal("Patrullar", 1, false);
+        goals.Add(patrullar, 0);
     }
 }

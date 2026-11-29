@@ -221,14 +221,48 @@ public class GAgent : MonoBehaviour
 
         foreach (SubGoal sg in availableGoals)
         {
+            string nombreObjetivo = sg.sgoals.Keys.First();
+
+            Debug.Log(
+                "[GOAP] " + unidad.name +
+                " intenta conseguir: " + nombreObjetivo
+            );
+
             if (!AsignarDestino(sg))
+            {
+                Debug.LogWarning(
+                    "[GOAP] No se ha podido asignar un destino para: " +
+                    nombreObjetivo
+                );
+
                 continue;
+            }
+
+            if (nombreObjetivo == "Patrullar")
+            {
+                Debug.Log(
+                    "[GOAP] Destino de patrulla asignado: (" +
+                    destinoActual.coordenadaX + ", " +
+                    destinoActual.coordenadaY + ")"
+                );
+            }
+
             actionQueue = planner.plan(actions, sg.sgoals, beliefs);
 
             if (actionQueue != null && actionQueue.Count > 0)
             {
+                Debug.Log(
+                    "[GOAP] Plan encontrado para: " + nombreObjetivo
+                );
+
                 currentGoal = sg;
                 break;
+            }
+            else
+            {
+                Debug.LogWarning(
+                    "[GOAP] NO PLAN para el objetivo: " + nombreObjetivo
+                );
             }
         }
 
@@ -296,6 +330,13 @@ public class GAgent : MonoBehaviour
                 objetivoUnidad = control.evaluador.AliadoHeridoMasCercano(this.unidad);
                 destinoActual = null;
                 return objetivoUnidad != null;
+
+            case "Patrullar":
+                objetivoUnidad = null;
+                if (GestorWaypoints.Instancia == null)
+                    return false;
+                destinoActual = GestorWaypoints.Instancia.ObtenerDestinoPatrulla(unidad);
+                return destinoActual != null;
         }
         return false;
     }

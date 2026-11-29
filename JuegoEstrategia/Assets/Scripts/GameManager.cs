@@ -2,6 +2,7 @@
 using UnityEngine;
 using TMPro;
 
+[DefaultExecutionOrder(-100)]
 public class GameManager : MonoBehaviour
 {
     public static GameManager instance;
@@ -30,13 +31,23 @@ public class GameManager : MonoBehaviour
 
     private void Awake()
     {
-        if (instance == null)
+        if (instance != null && instance != this)
         {
-            instance = this;
-        }
-        else
-        {
+            Debug.LogWarning("Hay más de un GameManager en la escena.");
             Destroy(gameObject);
+            return;
+        }
+
+        instance = this;
+
+        Debug.Log("GameManager inicializado correctamente.");
+    }
+
+    private void OnDestroy()
+    {
+        if (instance == this)
+        {
+            instance = null;
         }
     }
 

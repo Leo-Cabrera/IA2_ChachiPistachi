@@ -22,6 +22,7 @@ GameObject:
   - component: {fileID: 2785033800390061884}
   - component: {fileID: 1816948674055733895}
   - component: {fileID: 4610014474065046479}
+  - component: {fileID: 2321839314671920321}
   m_Layer: 0
   m_Name: TimburrEnemigo
   m_TagString: Untagged
@@ -380,3 +381,28 @@ MonoBehaviour:
   vidaInicial: 50
   vidaMaxima: 100
   vidaActual: 50
+--- !u!114 &2321839314671920321
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3899122756539482887}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 17584ff5988770749a2d787ac8eb6ed7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Patrullar
+  actionName: Action
+  cost: 1
+  duration: 0
+  preConditions:
+  - key: 
+    value: 0
+  afterEffects:
+  - key: 
+    value: 0
+  running: 0
+  finished: 0
+  unidad: {fileID: 0}
+  agent: {fileID: 0}

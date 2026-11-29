@@ -26,5 +26,7 @@ public class OSHAWOTT : GAgent
         //SubGoal curar = new SubGoal("Curar", 1, false);
         //goals.Add(curar, 1);
 
+        SubGoal patrullar = new SubGoal("Patrullar", 1, false);
+        goals.Add(patrullar, 0);
     }
 }

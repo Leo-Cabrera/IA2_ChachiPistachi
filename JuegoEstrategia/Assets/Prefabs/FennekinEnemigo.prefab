@@ -24,6 +24,7 @@ GameObject:
   - component: {fileID: 8850206897615244329}
   - component: {fileID: 4875159542994113318}
   - component: {fileID: 5185087146093662951}
+  - component: {fileID: 5360600710368963885}
   m_Layer: 0
   m_Name: FennekinEnemigo
   m_TagString: Untagged
@@ -70,6 +71,11 @@ MonoBehaviour:
   lastAction: {fileID: 0}
   unidad: {fileID: 0}
   unitIndex: 0
+  rutaCache: []
+  rutaCacheValida: 0
+  destinoActual: {fileID: 0}
+  objetivoUnidad: {fileID: 0}
+  control: {fileID: 0}
 --- !u!114 &5522661170494096546
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -91,7 +97,6 @@ MonoBehaviour:
     value: 0
   running: 0
   finished: 0
-  goalSatisfied: 0
   unidad: {fileID: 0}
   agent: {fileID: 0}
 --- !u!114 &1193362906426993030
@@ -117,7 +122,6 @@ MonoBehaviour:
     value: 0
   running: 0
   finished: 0
-  goalSatisfied: 0
   unidad: {fileID: 0}
   agent: {fileID: 0}
 --- !u!114 &8252373339631487730
@@ -145,7 +149,6 @@ MonoBehaviour:
     value: 0
   running: 0
   finished: 0
-  goalSatisfied: 0
   unidad: {fileID: 0}
   agent: {fileID: 0}
 --- !u!114 &4298724733331412212
@@ -173,7 +176,6 @@ MonoBehaviour:
     value: 0
   running: 0
   finished: 0
-  goalSatisfied: 0
   unidad: {fileID: 0}
   agent: {fileID: 0}
 --- !u!114 &5561800943413070640
@@ -199,7 +201,6 @@ MonoBehaviour:
     value: 1
   running: 0
   finished: 0
-  goalSatisfied: 0
   unidad: {fileID: 0}
   agent: {fileID: 0}
 --- !u!114 &3475972982757749690
@@ -225,7 +226,6 @@ MonoBehaviour:
     value: 0
   running: 0
   finished: 0
-  goalSatisfied: 0
   unidad: {fileID: 0}
   agent: {fileID: 0}
 --- !u!114 &8549097182479234058
@@ -253,7 +253,6 @@ MonoBehaviour:
     value: 1
   running: 0
   finished: 0
-  goalSatisfied: 0
   unidad: {fileID: 0}
   agent: {fileID: 0}
 --- !u!114 &3778943304033310939
@@ -275,6 +274,10 @@ MonoBehaviour:
   puntosMovimientoMaximos: 1
   yaSeHaMovido: 0
   seHaDesplazadoEsteTurno: 0
+  haEvolucionado: 0
+  haElegidoStayStillEsteTurno: 0
+  haEjecutadoOtraAccionEsteTurno: 0
+  haRecibidoRecompensaStayStillEsteTurno: 0
   datosTropa: {fileID: 9068554545330127156}
 --- !u!212 &3125106428952465553
 SpriteRenderer:
@@ -428,3 +431,28 @@ MonoBehaviour:
   vidaInicial: 50
   vidaMaxima: 100
   vidaActual: 50
+--- !u!114 &5360600710368963885
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3899122756539482887}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 17584ff5988770749a2d787ac8eb6ed7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Patrullar
+  actionName: Action
+  cost: 1
+  duration: 0
+  preConditions:
+  - key: 
+    value: 0
+  afterEffects:
+  - key: 
+    value: 0
+  running: 0
+  finished: 0
+  unidad: {fileID: 0}
+  agent: {fileID: 0}

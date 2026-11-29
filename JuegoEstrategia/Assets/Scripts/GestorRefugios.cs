@@ -27,7 +27,7 @@ public class GestorRefugios : MonoBehaviour
     [Range(0f, 0.25f)]
     public float margenPantalla = 0.08f;
 
-    private List<HexTile> casillasRefugio = new List<HexTile>();
+    public List<HexTile> casillasRefugio = new List<HexTile>();
 
     private bool refugiosCreados = false;
 
@@ -89,12 +89,12 @@ public class GestorRefugios : MonoBehaviour
 
         refugiosCreados = true;
 
-        // Nunca permitir más de tres refugios.
+        // Nunca permitir mï¿½s de tres refugios.
         int cantidadSolicitada = Mathf.Clamp(numeroRefugios, 0, 3);
 
         if (numeroRefugios > 3)
         {
-            Debug.LogWarning("El número de refugios se ha limitado a 3.");
+            Debug.LogWarning("El nï¿½mero de refugios se ha limitado a 3.");
         }
 
         casillasRefugio.Clear();
@@ -121,25 +121,25 @@ public class GestorRefugios : MonoBehaviour
 
         List<UnidadHex> unidades = ObtenerUnidades(unidadesEscena);
 
-        // Calcular cuánto mide la distancia entre casillas vecinas.
+        // Calcular cuï¿½nto mide la distancia entre casillas vecinas.
         float distanciaCasillas = CalcularDistanciaMinima(todasLasCasillas);
 
-        // Evitar también las casillas vecinas de cada Pokemon.
+        // Evitar tambiï¿½n las casillas vecinas de cada Pokemon.
         float distanciaSeguridad = distanciaCasillas > 0f
             ? distanciaCasillas * margenSeguridadVecinos
             : 0.05f;
 
-        // Calcular los límites del mapa.
+        // Calcular los lï¿½mites del mapa.
         Bounds limitesMapa = ObtenerLimitesMapa(todasLasCasillas);
 
-        // Obtener la cámara principal.
+        // Obtener la cï¿½mara principal.
         Camera camara = Camera.main;
 
         if (camara == null)
         {
             Debug.LogWarning(
-                "No se encuentra una cámara con el tag MainCamera. " +
-                "Solo se comprobarán los bordes del mapa."
+                "No se encuentra una cï¿½mara con el tag MainCamera. " +
+                "Solo se comprobarï¿½n los bordes del mapa."
             );
         }
 
@@ -189,7 +189,7 @@ public class GestorRefugios : MonoBehaviour
             }
         }
 
-        // No crear más refugios que casillas libres disponibles.
+        // No crear mï¿½s refugios que casillas libres disponibles.
         int cantidadFinal = Mathf.Min(
             cantidadSolicitada,
             casillasDisponibles.Count
@@ -255,7 +255,7 @@ public class GestorRefugios : MonoBehaviour
             }
         }
 
-        // Añadir cualquier otra unidad activa que haya en la escena.
+        // Aï¿½adir cualquier otra unidad activa que haya en la escena.
         foreach (UnidadHex unidad in unidadesEscena)
         {
             if (unidad != null && !resultado.Contains(unidad))
@@ -298,7 +298,7 @@ public class GestorRefugios : MonoBehaviour
     }
 
 
-    // Calcular los límites exteriores del mapa.
+    // Calcular los lï¿½mites exteriores del mapa.
     Bounds ObtenerLimitesMapa(HexTile[] casillas)
     {
         Bounds limites = new Bounds();
@@ -326,7 +326,7 @@ public class GestorRefugios : MonoBehaviour
     }
 
 
-    // Comprobar que una casilla no esté en el borde del mapa
+    // Comprobar que una casilla no estï¿½ en el borde del mapa
     // ni demasiado cerca del borde de la pantalla.
     bool EsCasillaInteriorYVisible(
         HexTile casilla,
@@ -347,7 +347,7 @@ public class GestorRefugios : MonoBehaviour
             return false;
         }
 
-        // Comprobar que la casilla está dentro de la pantalla.
+        // Comprobar que la casilla estï¿½ dentro de la pantalla.
         if (camara != null)
         {
             Vector3 posicionPantalla =

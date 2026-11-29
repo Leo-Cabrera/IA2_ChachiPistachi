@@ -105,7 +105,7 @@ public class ControlUnidades : MonoBehaviour
                         Debug.LogWarning("No se ha encontrado SaludPersonaje o ControladorVida");
                     }
 
-                    // Si todavía puede moverse, mostrar sus casillas
+                    // Si todavï¿½a puede moverse, mostrar sus casillas
                     if (!unidad.yaSeHaMovido)
                     {
                         unidadSeleccionada = true;

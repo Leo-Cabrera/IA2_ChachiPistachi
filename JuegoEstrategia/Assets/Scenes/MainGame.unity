@@ -529,6 +529,51 @@ PrefabInstance:
       insertIndex: -1
       addedObject: {fileID: 513722319}
   m_SourcePrefab: {fileID: 100100000, guid: c1c4e9aaff7d76546876b07cf9b2e85b, type: 3}
+--- !u!1 &401127658
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 401127660}
+  - component: {fileID: 401127659}
+  m_Layer: 0
+  m_Name: PruebasEvaluador
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &401127659
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 401127658}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e8bc7a6b9a177114aa48c6cacadfe058, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TestRutaHaciaUnidad
+  unidad: {fileID: 916484315}
+--- !u!4 &401127660
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 401127658}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &471855421
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -576,6 +621,10 @@ PrefabInstance:
     - target: {fileID: 1116170461080953915, guid: 7babcd7b2c9fc9d42b3a3c33c6a56e88, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2939661591194811299, guid: 7babcd7b2c9fc9d42b3a3c33c6a56e88, type: 3}
+      propertyPath: m_Enabled
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 3899122756539482887, guid: 7babcd7b2c9fc9d42b3a3c33c6a56e88, type: 3}
       propertyPath: m_Name
@@ -1988,6 +2037,7 @@ MonoBehaviour:
   margenSeguridadVecinos: 1
   margenBordeMapa: 0.6
   margenPantalla: 0.08
+  casillasRefugio: []
 --- !u!4 &1575591107
 Transform:
   m_ObjectHideFlags: 0
@@ -2997,3 +3047,4 @@ SceneRoots:
   - {fileID: 2071333595}
   - {fileID: 1501058550049307564}
   - {fileID: 1575591107}
+  - {fileID: 401127660}

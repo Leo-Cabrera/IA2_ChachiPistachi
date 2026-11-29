@@ -19,6 +19,7 @@ GameObject:
   - component: {fileID: 3125106428952465553}
   - component: {fileID: 2785033800390061884}
   - component: {fileID: 7998358376482031689}
+  - component: {fileID: 6107677002383253687}
   m_Layer: 0
   m_Name: HappinyEnemigo
   m_TagString: Untagged
@@ -63,6 +64,11 @@ MonoBehaviour:
   lastAction: {fileID: 0}
   unidad: {fileID: 0}
   unitIndex: 0
+  rutaCache: []
+  rutaCacheValida: 0
+  destinoActual: {fileID: 0}
+  objetivoUnidad: {fileID: 0}
+  control: {fileID: 0}
 --- !u!114 &8876019861358066597
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -84,7 +90,6 @@ MonoBehaviour:
     value: 0
   running: 0
   finished: 0
-  goalSatisfied: 0
   unidad: {fileID: 0}
   agent: {fileID: 0}
 --- !u!114 &7561949087532749601
@@ -112,7 +117,6 @@ MonoBehaviour:
     value: 0
   running: 0
   finished: 0
-  goalSatisfied: 0
   unidad: {fileID: 0}
   agent: {fileID: 0}
 --- !u!114 &6049992319896841723
@@ -138,7 +142,6 @@ MonoBehaviour:
     value: 0
   running: 0
   finished: 0
-  goalSatisfied: 0
   unidad: {fileID: 0}
   agent: {fileID: 0}
 --- !u!114 &2057835646645930373
@@ -164,7 +167,6 @@ MonoBehaviour:
     value: 0
   running: 0
   finished: 0
-  goalSatisfied: 0
   unidad: {fileID: 0}
   agent: {fileID: 0}
 --- !u!114 &5465558580969351814
@@ -192,7 +194,6 @@ MonoBehaviour:
     value: 0
   running: 0
   finished: 0
-  goalSatisfied: 0
   unidad: {fileID: 0}
   agent: {fileID: 0}
 --- !u!114 &3778943304033310939
@@ -308,3 +309,18 @@ MonoBehaviour:
   nombreTropa: Happiny
   tipoTropa: 0
   nivel: 0
+--- !u!114 &6107677002383253687
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3899122756539482887}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3a859bcf1f09c3649bdca954ee41e1af, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SaludPersonaje
+  vidaInicial: 50
+  vidaMaxima: 100
+  vidaActual: 50

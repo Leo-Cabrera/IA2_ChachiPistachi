@@ -21,6 +21,7 @@ GameObject:
   - component: {fileID: 3125106428952465553}
   - component: {fileID: 2785033800390061884}
   - component: {fileID: 3232598007433926512}
+  - component: {fileID: -5925147186045016162}
   m_Layer: 0
   m_Name: OshawottEnemigo
   m_TagString: Untagged
@@ -67,6 +68,11 @@ MonoBehaviour:
   lastAction: {fileID: 0}
   unidad: {fileID: 0}
   unitIndex: 0
+  rutaCache: []
+  rutaCacheValida: 0
+  destinoActual: {fileID: 0}
+  objetivoUnidad: {fileID: 0}
+  control: {fileID: 0}
 --- !u!114 &146028757259520516
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -92,7 +98,6 @@ MonoBehaviour:
     value: 0
   running: 0
   finished: 0
-  goalSatisfied: 0
   unidad: {fileID: 0}
   agent: {fileID: 0}
 --- !u!114 &1383134424459980256
@@ -116,7 +121,6 @@ MonoBehaviour:
     value: 0
   running: 0
   finished: 0
-  goalSatisfied: 0
   unidad: {fileID: 0}
   agent: {fileID: 0}
 --- !u!114 &7781990436012024443
@@ -142,7 +146,6 @@ MonoBehaviour:
     value: 0
   running: 0
   finished: 0
-  goalSatisfied: 0
   unidad: {fileID: 0}
   agent: {fileID: 0}
 --- !u!114 &5155376880391527952
@@ -170,7 +173,6 @@ MonoBehaviour:
     value: 0
   running: 0
   finished: 0
-  goalSatisfied: 0
   unidad: {fileID: 0}
   agent: {fileID: 0}
 --- !u!114 &1619272564228713453
@@ -196,7 +198,6 @@ MonoBehaviour:
     value: 1
   running: 0
   finished: 0
-  goalSatisfied: 0
   unidad: {fileID: 0}
   agent: {fileID: 0}
 --- !u!114 &21671393035772683
@@ -222,7 +223,6 @@ MonoBehaviour:
     value: 0
   running: 0
   finished: 0
-  goalSatisfied: 0
   unidad: {fileID: 0}
   agent: {fileID: 0}
 --- !u!114 &1459023553913588231
@@ -250,7 +250,6 @@ MonoBehaviour:
     value: 1
   running: 0
   finished: 0
-  goalSatisfied: 0
   unidad: {fileID: 0}
   agent: {fileID: 0}
 --- !u!114 &3778943304033310939
@@ -366,3 +365,18 @@ MonoBehaviour:
   nombreTropa: Oshawott
   tipoTropa: 2
   nivel: 0
+--- !u!114 &-5925147186045016162
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3899122756539482887}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3a859bcf1f09c3649bdca954ee41e1af, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SaludPersonaje
+  vidaInicial: 50
+  vidaMaxima: 100
+  vidaActual: 50

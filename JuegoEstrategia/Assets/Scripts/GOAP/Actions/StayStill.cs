@@ -4,8 +4,6 @@ public class StayStill : GAction
 {
     public override bool PrePerform()
     {
-        base.goalSatisfied = false;
-
         return base.unidad != null &&
                agent.beliefs.HasState("turnoIntacto");
     }
@@ -19,8 +17,6 @@ public class StayStill : GAction
         base.unidad.puntosMovimientoRestantes = 0;
 
         agent.RefreshBeliefs();
-
-        base.goalSatisfied = true;
 
         return true;
     }
@@ -36,20 +32,9 @@ public class StayStill : GAction
             return;
         }
 
-        // Consume todo el movimiento.
-        base.unidad.puntosMovimientoRestantes = 0;
-
-        // La unidad ha terminado su turno.
-        base.unidad.yaSeHaMovido = true;
-
         // No modificamos seHaDesplazadoEsteTurno.
         // No se ha movido realmente.
-
-        base.goalSatisfied = true;
-
-        agent.RefreshBeliefs();
-
-        Debug.Log(
+         Debug.Log(
             base.unidad.datosTropa.nombreTropa +
             " ha pasado su turno con StayStill."
         );

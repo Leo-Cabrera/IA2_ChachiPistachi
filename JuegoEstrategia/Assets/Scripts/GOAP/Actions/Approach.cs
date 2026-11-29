@@ -6,8 +6,6 @@ public class Approach : GAction
 {
     public override bool PrePerform()
     {
-        base.goalSatisfied = false;
-
         return base.unidad != null &&
                agent.beliefs.HasState("puedeMoverse");
     }
@@ -16,45 +14,53 @@ public class Approach : GAction
     public override bool PostPerform()
     {
         agent.RefreshBeliefs();
-
         agent.beliefs.RemoveState("turnoIntacto");
-
+        unidad.yaSeHaMovido = true;
         return true;
+    }
+
+
+
+
+    public override bool IsAchievable()
+    {
+        if (unidad == null || unidad.puntosMovimientoRestantes <= 0) return false;
+        if (agent.objetivoUnidad == null) return false;
+
+        ControlUnidades control = ControlUnidades.instance;
+        if (control == null || control.evaluador == null) return false;
+
+        List<HexTile> ruta = control.evaluador.RutaHaciaUnidad(unidad, agent.objetivoUnidad);
+        if (ruta == null || ruta.Count <= 1) return false;
+
+        int coste = 0;
+        for (int i = 1; i < ruta.Count; i++)
+        {
+            int c = control.ObtenerCosteMovimiento(unidad, ruta[i]);
+            if (c == int.MaxValue) return false;
+            coste += c;
+        }
+        return coste <= unidad.puntosMovimientoRestantes;
     }
 
 
     public override void IniciateAction()
     {
         finished = false;
-
         StartCoroutine(ApproachCoroutine());
     }
-
 
     private IEnumerator ApproachCoroutine()
     {
         if (base.unidad == null)
         {
             finished = true;
-            agent.RefreshBeliefs();
             yield break;
         }
 
-        if (EstaJuntoAEnemigo())
+        if (ActualizarPreparadoAtacar())
         {
             finished = true;
-            yield break;
-        }
-
-        if (base.unidad.puntosMovimientoRestantes <= 0)
-        {
-            Debug.Log(
-                base.unidad.datosTropa.nombreTropa +
-                " no tiene movimiento disponible."
-            );
-
-            finished = true;
-            agent.RefreshBeliefs();
             yield break;
         }
 
@@ -67,24 +73,26 @@ public class Approach : GAction
             );
 
             finished = true;
-            agent.RefreshBeliefs();
             yield break;
         }
 
-        List<HexTile> ruta = control.evaluador.ElegirRuta(
-            base.unidad,
-            control.tropasJugador
-        );
+        if (!agent.rutaCacheValida)
+        {
+            if (agent.objetivoUnidad == null && agent.destinoActual == null)
+            {
+                finished = true;
+                yield break;
+            }
+
+            agent.rutaCache = control.evaluador.RutaHaciaUnidad(unidad, agent.objetivoUnidad);
+            agent.rutaCacheValida = true;
+        }
+        List<HexTile> ruta = agent.rutaCache;
 
         if (ruta == null || ruta.Count <= 1)
         {
-            Debug.Log(
-                base.unidad.datosTropa.nombreTropa +
-                " no puede avanzar más este turno."
-            );
-
-            base.unidad.puntosMovimientoRestantes = 0;
-            base.unidad.yaSeHaMovido = true;
+            Debug.Log(base.unidad.datosTropa.nombreTropa +
+                " no puede avanzar más este turno.");
 
             ActualizarPreparadoAtacar();
 
@@ -110,17 +118,12 @@ public class Approach : GAction
 
             control.movimientoEnCurso = true;
 
-            yield return StartCoroutine(
-                control.MoverUnidad(base.unidad, ruta[i])
-            );
+            yield return StartCoroutine(control.MoverUnidad(base.unidad, ruta[i]));
+            
 
             if (ActualizarPreparadoAtacar())
                 break;
         }
-
-        base.unidad.yaSeHaMovido = true;
-
-        ActualizarPreparadoAtacar();
 
         Debug.Log(
             base.unidad.datosTropa.nombreTropa +
@@ -150,19 +153,28 @@ public class Approach : GAction
         if (casillaActual == null)
             return false;
 
-        foreach (UnidadHex jugador in control.tropasJugador)
-        {
-            if (jugador == null)
-                continue;
+        if (agent.objetivoUnidad == null) return false;
 
-            int distancia = control.evaluador.DistanciaHex(
+        int distancia = control.evaluador.DistanciaHex(
                 casillaActual,
-                jugador
+                agent.objetivoUnidad
             );
 
-            if (distancia == 1)
-                return true;
-        }
+        if (distancia == 1)  return true;
+
+        //foreach (UnidadHex jugador in control.tropasJugador)
+        //{
+        //    if (jugador == null)
+        //        continue;
+
+        //    int distancia = control.evaluador.DistanciaHex(
+        //        casillaActual,
+        //        jugador
+        //    );
+
+        //    if (distancia == 1)
+        //        return true;
+        //}
 
         return false;
     }
@@ -176,18 +188,10 @@ public class Approach : GAction
         {
             agent.beliefs.SetState("preparadoAtacar", 1);
 
-            base.goalSatisfied = true;
-
-            agent.RefreshBeliefs();
-
             return true;
         }
 
         agent.beliefs.RemoveState("preparadoAtacar");
-
-        base.goalSatisfied = false;
-
-        agent.RefreshBeliefs();
 
         return false;
     }

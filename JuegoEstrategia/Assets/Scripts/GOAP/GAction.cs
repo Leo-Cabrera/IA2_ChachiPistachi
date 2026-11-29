@@ -18,7 +18,6 @@ public abstract class GAction : MonoBehaviour
 
     [HideInInspector] public bool running = false;
     [HideInInspector] public bool finished = false;
-    [HideInInspector] public bool goalSatisfied = false;
     [HideInInspector] public UnidadHex unidad;
     [HideInInspector] public GAgent agent;
 

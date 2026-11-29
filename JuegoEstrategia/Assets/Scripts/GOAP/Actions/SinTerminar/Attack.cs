@@ -7,21 +7,23 @@ public class Attack : GAction
 {
     public override bool PrePerform()
     {
-        base.goalSatisfied = false;
-        return true;
+        return base.unidad != null &&
+               agent.beliefs.HasState("puedeMoverse")&&
+               agent.beliefs.HasState("preparadoAtacar");
     }
 
     public override bool PostPerform()
     {
         agent.RefreshBeliefs();
-        base.goalSatisfied = true;
+        agent.beliefs.RemoveState("turnoIntacto");
+        unidad.yaSeHaMovido = true;
         return true;
     }
 
     public override void IniciateAction()
     {
         finished = false;
-        Debug.Log(base.unidad.datosTropa.nombreTropa + " ");
+        Debug.Log(base.unidad.datosTropa.nombreTropa + " Ha atacado");
 
 
 

@@ -41,9 +41,17 @@ public class GAgent : MonoBehaviour
 
     [HideInInspector] public WorldStates beliefs;
 
+    [HideInInspector] public List<HexTile> rutaCache;
+    [HideInInspector] public bool rutaCacheValida;
+
+    [HideInInspector] public HexTile destinoActual;
+    [HideInInspector] public UnidadHex objetivoUnidad;
+    [HideInInspector] public ControlUnidades control;
+
 
     protected virtual void Start()
     {
+        control = ControlUnidades.instance;
         unidad = GetComponent<UnidadHex>();
 
         GAction[] acts = GetComponents<GAction>();
@@ -107,7 +115,7 @@ public class GAgent : MonoBehaviour
         }
 
         // Si se han agotado los puntos, termina el turno.
-        if (unidad.puntosMovimientoRestantes <= 0)
+        if (unidad.puntosMovimientoRestantes <= 0 )
         {
             FinishTurn();
             return;
@@ -118,8 +126,7 @@ public class GAgent : MonoBehaviour
         {
             if (currentGoal != null &&
                 currentGoal.remove &&
-                lastAction != null &&
-                lastAction.goalSatisfied)
+                lastAction != null)
             {
                 goals.Remove(currentGoal);
             }
@@ -145,6 +152,7 @@ public class GAgent : MonoBehaviour
                 currentAction.finished = false;
 
                 currentAction.IniciateAction();
+                
             }
             else
             {
@@ -174,6 +182,7 @@ public class GAgent : MonoBehaviour
 
         turnFinished = false;
         planningAttempted = false;
+        rutaCacheValida = false;
 
         planner = null;
         actionQueue = null;
@@ -212,6 +221,8 @@ public class GAgent : MonoBehaviour
 
         foreach (SubGoal sg in availableGoals)
         {
+            if (!AsignarDestino(sg))
+                continue;
             actionQueue = planner.plan(actions, sg.sgoals, beliefs);
 
             if (actionQueue != null && actionQueue.Count > 0)
@@ -250,4 +261,44 @@ public class GAgent : MonoBehaviour
         else
             beliefs.RemoveState("puedeMoverse");
     }
+    private bool AsignarDestino(SubGoal sg)
+    {
+        string clave = sg.sgoals.Keys.First();
+        rutaCacheValida = false;
+
+        switch (clave)
+        {
+            case "Atacar":
+                objetivoUnidad = control.evaluador.ObtenerUnidadObjetivo(this.unidad);
+                destinoActual = null; 
+                return objetivoUnidad != null;
+
+            case "Curarse":
+                destinoActual = control.evaluador.BuscarCuraCercana(this.unidad);
+                return destinoActual != null;
+
+            case "ConseguirMonedas":
+                destinoActual = control.evaluador.ObtenerMonedaObjetivo(this.unidad);
+                objetivoUnidad = null;
+                return destinoActual != null;
+
+            case "Proteger":
+                objetivoUnidad = control.evaluador.AliadoHeridoMasCercano(this.unidad);
+                destinoActual = null;
+                return objetivoUnidad != null;
+
+            case "Huir":
+                destinoActual = control.evaluador.CasillaMasLejana(control.evaluador.ObtenerUnidadObjetivo(this.unidad));
+                objetivoUnidad = null;
+                return destinoActual != null;
+
+            case "Curar":
+                objetivoUnidad = control.evaluador.AliadoHeridoMasCercano(this.unidad);
+                destinoActual = null;
+                return objetivoUnidad != null;
+        }
+        return false;
+    }
+
+
 }

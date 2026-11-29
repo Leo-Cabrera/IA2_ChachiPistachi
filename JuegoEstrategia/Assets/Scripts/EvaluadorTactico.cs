@@ -20,6 +20,56 @@ public class EvaluadorTactico : MonoBehaviour
     // =========================================================
     // APROXIMACIÓN A ENEMIGOS
     // =========================================================
+    
+
+    public List<HexTile> RutaHaciaUnidad(UnidadHex enemigo, UnidadHex objetivo)
+    {
+        //parte del codigo que devuelve la ruta para pasarselo al apporach y advance
+        return new List<HexTile>();
+    }
+    public List<HexTile> RutaHaciaTile(UnidadHex enemigo, HexTile objetivo)
+    {
+        //parte del codigo que devuelve la ruta para pasarselo al advance
+        //cuando eso hablamos del tema pero creo que sería más cómodo una sola función
+        //para conseguir la ruta hacia los tiles que sirva tanto para las monedas como para los centros de cura
+        return new List<HexTile>();
+    }
+
+    public UnidadHex ObtenerUnidadObjetivo(UnidadHex enemigo)
+    {
+        //que devuelva el enemigo optimo 
+        return enemigo;
+    }
+
+    public HexTile ObtenerMonedaObjetivo(UnidadHex enemigo)
+    {
+        //codigo para encontrar la moneda más cercana/rentable 
+        HexTile casillaEnemigo = grid.ObtenerCasilla(
+            enemigo.coordenadaX,
+            enemigo.coordenadaY);
+        return casillaEnemigo;
+    }
+    public UnidadHex AliadoHeridoMasCercano(UnidadHex enemigo)
+    {
+        //esta ignorala aún no sé como plantearla 💀
+        return enemigo;
+    }
+    public HexTile CasillaMasLejana(UnidadHex enemigo)
+    {
+        //esta también ignorala si quieres, es para huir 
+        HexTile casillaEnemigo = grid.ObtenerCasilla(
+            enemigo.coordenadaX,
+            enemigo.coordenadaY);
+        return casillaEnemigo;
+    }
+    public HexTile BuscarCuraCercana(UnidadHex enemigo)
+    {
+        //lo has adivinado, esta tampoco
+        HexTile casillaEnemigo = grid.ObtenerCasilla(
+            enemigo.coordenadaX,
+            enemigo.coordenadaY);
+        return casillaEnemigo;
+    }
 
     public List<HexTile> ElegirRuta(
         UnidadHex enemigo,

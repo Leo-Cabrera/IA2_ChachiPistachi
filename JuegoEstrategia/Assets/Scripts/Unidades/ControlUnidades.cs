@@ -252,20 +252,96 @@ public class ControlUnidades : MonoBehaviour
             return;
         }
 
+        MovimientoHex movimiento = GetComponent<MovimientoHex>();
+
+        if (movimiento == null)
+        {
+            Debug.LogError("No se ha encontrado MovimientoHex.");
+            return;
+        }
+
         HexTile casilla = grid.ObtenerCasilla(
             unidad.coordenadaX,
             unidad.coordenadaY
         );
 
-        if (casilla == null)
+        if (casilla != null &&
+            casilla.esTransitable &&
+            !movimiento.EstaOcupada(casilla, unidad) &&
+            TieneMovimientoDisponible(unidad, casilla))
         {
-            Debug.LogError(
-                "No se ha encontrado la casilla de la unidad."
-            );
+            unidad.coordenadaX = casilla.coordenadaX;
+            unidad.coordenadaY = casilla.coordenadaY;
+            unidad.transform.position = casilla.transform.position;
             return;
         }
 
-        unidad.transform.position = casilla.transform.position;
+        HexTile[,] todasLasCasillas = grid.ObtenerTodasLasCasillas();
+
+        for (int x = 0; x < todasLasCasillas.GetLength(0); x++)
+        {
+            for (int y = 0; y < todasLasCasillas.GetLength(1); y++)
+            {
+                HexTile candidata = todasLasCasillas[x, y];
+
+                if (candidata == null || !candidata.esTransitable)
+                    continue;
+
+                if (movimiento.EstaOcupada(candidata, unidad))
+                    continue;
+
+                if (TieneMovimientoDisponible(unidad, candidata))
+                {
+                    unidad.coordenadaX = candidata.coordenadaX;
+                    unidad.coordenadaY = candidata.coordenadaY;
+                    unidad.transform.position = candidata.transform.position;
+
+                    Debug.LogWarning(
+                        unidad.name + " ha cambiado de posición inicial para poder moverse."
+                    );
+
+                    return;
+                }
+            }
+        }
+
+        Debug.LogError(
+            "No se ha encontrado una posición inicial con movimiento disponible para " + unidad.name
+        );
+    }
+
+    private bool TieneMovimientoDisponible(UnidadHex unidad, HexTile casilla)
+    {
+        if (unidad == null || casilla == null)
+            return false;
+
+        MovimientoHex movimiento = GetComponent<MovimientoHex>();
+
+        if (movimiento == null || movimiento.pesosTerreno == null)
+            return false;
+
+        List<HexTile> vecinas = movimiento.ObtenerVecinas(casilla);
+
+        foreach (HexTile vecina in vecinas)
+        {
+            if (vecina == null || !vecina.esTransitable)
+                continue;
+
+            if (movimiento.EstaOcupada(vecina, unidad))
+                continue;
+
+            int limite = movimiento.pesosTerreno.ObtenerLimiteTerreno(
+                unidad.datosTropa,
+                vecina.tipoTerreno
+            );
+
+            if (limite <= 0)
+                continue;
+
+            return true;
+        }
+
+        return false;
     }
 
     private void MostrarCasillasMovimiento(UnidadHex unidad)

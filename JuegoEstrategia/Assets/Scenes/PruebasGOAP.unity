@@ -2075,6 +2075,7 @@ MonoBehaviour:
   movimiento: {fileID: 1956697601}
   mostrarColores: 1
   mostrarGizmos: 1
+  mostrarMapaTension: 0
   decay: 0.5
 --- !u!1001 &2263989156657932258
 PrefabInstance:

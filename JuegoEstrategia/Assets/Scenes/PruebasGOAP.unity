@@ -1100,6 +1100,8 @@ MonoBehaviour:
     value: 1
   - key: TurnoIntacto
     value: 0
+  - key: ConseguirMonedas
+    value: 1
   running: 0
   finished: 0
   unidad: {fileID: 0}
@@ -2226,6 +2228,10 @@ PrefabInstance:
     - target: {fileID: 3899122756539482887, guid: 09da34916eb0e7d49a97f39c674aca03, type: 3}
       propertyPath: m_Name
       value: TropaEnemigo
+      objectReference: {fileID: 0}
+    - target: {fileID: 8252373339631487730, guid: 09da34916eb0e7d49a97f39c674aca03, type: 3}
+      propertyPath: afterEffects.Array.data[0].value
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 8826220241584240971, guid: 09da34916eb0e7d49a97f39c674aca03, type: 3}
       propertyPath: actions.Array.size

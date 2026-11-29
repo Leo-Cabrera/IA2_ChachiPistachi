@@ -11,14 +11,19 @@ public class StayStill : GAction
 
     public override bool PostPerform()
     {
-        if (base.unidad == null)
-            return false;
-
-        base.unidad.puntosMovimientoRestantes = 0;
-
         agent.RefreshBeliefs();
-
+        agent.beliefs.RemoveState("turnoIntacto");
+        base.unidad.puntosMovimientoRestantes = 0;
+        unidad.yaSeHaMovido = true;
         return true;
+    }
+
+    public override float GetCost()
+    {
+        int quieto = Mathf.Clamp(unidad.datosTropa.nivel, 0, 2) + 1;
+        float coste = -quieto;
+        Debug.Log("el coste de satystill es: " + coste);
+        return -quieto;
     }
 
 
@@ -31,10 +36,10 @@ public class StayStill : GAction
             finished = true;
             return;
         }
-
+        base.unidad.haElegidoStayStillEsteTurno = true;
         // No modificamos seHaDesplazadoEsteTurno.
         // No se ha movido realmente.
-         Debug.Log(
+        Debug.Log(
             base.unidad.datosTropa.nombreTropa +
             " ha pasado su turno con StayStill."
         );

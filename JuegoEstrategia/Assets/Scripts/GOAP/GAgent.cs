@@ -183,6 +183,7 @@ public class GAgent : MonoBehaviour
         turnFinished = false;
         planningAttempted = false;
         rutaCacheValida = false;
+        unidad.haElegidoStayStillEsteTurno = false;
 
         planner = null;
         actionQueue = null;

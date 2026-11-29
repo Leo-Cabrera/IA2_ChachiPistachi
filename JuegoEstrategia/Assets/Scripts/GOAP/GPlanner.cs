@@ -113,7 +113,7 @@ public class GPlanner
 
             Node node = new Node(
                 parent,
-                parent.cost + action.cost,
+                parent.cost + action.GetCost(),
                 currentState,
                 action
             );

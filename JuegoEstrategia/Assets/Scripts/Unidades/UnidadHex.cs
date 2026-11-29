@@ -15,6 +15,7 @@ public class UnidadHex : MonoBehaviour
     public int puntosMovimientoMaximos = 0;
     public bool yaSeHaMovido = false;
 
+
     public bool seHaDesplazadoEsteTurno = false;
     public bool haEvolucionado = false;
 
@@ -25,6 +26,8 @@ public class UnidadHex : MonoBehaviour
 
     [Header("Datos de la tropa")]
     public DatosTropa datosTropa;
+
+    public SaludPersonaje saludPersonaje;
 
     public void ReiniciarRegistroAccionesGOAP()
     {
@@ -61,4 +64,6 @@ public class UnidadHex : MonoBehaviour
                !haEjecutadoOtraAccionEsteTurno &&
                !haRecibidoRecompensaStayStillEsteTurno;
     }
+
+    
 }

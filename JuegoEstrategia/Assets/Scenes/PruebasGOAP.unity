@@ -1079,7 +1079,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4c1601079e4daa641b3e708f22836ccb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GlowUnidad
---- !u!114 &916484320
+--- !u!114 &916484330
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -1088,89 +1088,20 @@ MonoBehaviour:
   m_GameObject: {fileID: 916484309}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 9f43995fb1aa8504784568c738061cf7, type: 3}
+  m_Script: {fileID: 11500000, guid: a279cc1668000fd42a40903379729026, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Approach
-  actionName: Approach
+  m_EditorClassIdentifier: Assembly-CSharp::Advance
+  actionName: Advance
   cost: 1
   duration: 0
   preConditions: []
   afterEffects:
-  - key: BeNextTo
-    value: 0
-  running: 0
-  finished: 0
-  goalSatisfied: 0
-  unidad: {fileID: 916484315}
-  agent: {fileID: 0}
---- !u!114 &916484321
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 916484309}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 9851bc31019ccee438caea8ecede5db9, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::TIMBURR
-  actions:
-  - {fileID: 916484320}
-  - {fileID: 916484325}
-  - {fileID: 916484329}
-  currentAction: {fileID: 0}
-  lastAction: {fileID: 0}
-  unidad: {fileID: 0}
-  unitIndex: 0
---- !u!114 &916484325
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 916484309}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e60857a0cc78a4941ab361e2efa8457e, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Farming
-  actionName: Farming
-  cost: 1
-  duration: 2
-  preConditions:
-  - key: BeNextTo
-    value: 0
-  afterEffects:
-  - key: MoreCoins
-    value: 0
-  running: 0
-  finished: 0
-  goalSatisfied: 0
-  unidad: {fileID: 0}
-  agent: {fileID: 0}
---- !u!114 &916484329
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 916484309}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ad447d50a8d5e2b459c19524096eca0c, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::StayStill
-  actionName: StayStill
-  cost: 1
-  duration: 0
-  preConditions: []
-  afterEffects:
-  - key: StayStill
+  - key: EnemigoAlLado
     value: 1
+  - key: TurnoIntacto
+    value: 0
   running: 0
   finished: 0
-  goalSatisfied: 0
   unidad: {fileID: 0}
   agent: {fileID: 0}
 --- !u!1 &970767230
@@ -1791,9 +1722,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e9fc0fdd17cab3e4e825c8b49bdc6c8c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameManager
+  partidaIniciada: 1
   btnSigTurno: {fileID: 801622235}
+  btnEvolucionar: {fileID: 0}
   textoPensando: {fileID: 1657913296}
   textoMovRestantes: {fileID: 192775753}
+  textoMonedas: {fileID: 0}
+  textoMonedasJugador: {fileID: 0}
+  textoMonedasIA: {fileID: 0}
   temporizador: {fileID: 1693044822}
   empezarAccionEnemiga: 0
 --- !u!4 &1693044824
@@ -2080,6 +2016,7 @@ MonoBehaviour:
   textoPuntosMovimiento: {fileID: 192775755}
   gestorMonedas: {fileID: 970767231}
   esTurnoJugador: 1
+  unidadesColocadas: 0
   turnoEnemigoEnCurso: 0
 --- !u!4 &1956697600
 Transform:
@@ -2290,10 +2227,21 @@ PrefabInstance:
       propertyPath: m_Name
       value: TropaEnemigo
       objectReference: {fileID: 0}
+    - target: {fileID: 8826220241584240971, guid: 09da34916eb0e7d49a97f39c674aca03, type: 3}
+      propertyPath: actions.Array.size
+      value: 8
+      objectReference: {fileID: 0}
+    - target: {fileID: 8826220241584240971, guid: 09da34916eb0e7d49a97f39c674aca03, type: 3}
+      propertyPath: 'actions.Array.data[7]'
+      value: 
+      objectReference: {fileID: 916484330}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 3899122756539482887, guid: 09da34916eb0e7d49a97f39c674aca03, type: 3}
+      insertIndex: 2
+      addedObject: {fileID: 916484330}
     - targetCorrespondingSourceObject: {fileID: 3899122756539482887, guid: 09da34916eb0e7d49a97f39c674aca03, type: 3}
       insertIndex: -1
       addedObject: {fileID: 916484313}
@@ -2303,18 +2251,6 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 3899122756539482887, guid: 09da34916eb0e7d49a97f39c674aca03, type: 3}
       insertIndex: -1
       addedObject: {fileID: 916484319}
-    - targetCorrespondingSourceObject: {fileID: 3899122756539482887, guid: 09da34916eb0e7d49a97f39c674aca03, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 916484321}
-    - targetCorrespondingSourceObject: {fileID: 3899122756539482887, guid: 09da34916eb0e7d49a97f39c674aca03, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 916484320}
-    - targetCorrespondingSourceObject: {fileID: 3899122756539482887, guid: 09da34916eb0e7d49a97f39c674aca03, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 916484325}
-    - targetCorrespondingSourceObject: {fileID: 3899122756539482887, guid: 09da34916eb0e7d49a97f39c674aca03, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 916484329}
   m_SourcePrefab: {fileID: 100100000, guid: 09da34916eb0e7d49a97f39c674aca03, type: 3}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:

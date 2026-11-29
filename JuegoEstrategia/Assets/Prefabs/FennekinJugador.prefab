@@ -13,6 +13,8 @@ GameObject:
   - component: {fileID: 2525263202369781917}
   - component: {fileID: 8525752196590349003}
   - component: {fileID: -3464434637585970585}
+  - component: {fileID: 4961075268366666948}
+  - component: {fileID: -1795354794368861108}
   m_Layer: 0
   m_Name: FennekinJugador
   m_TagString: Untagged
@@ -52,6 +54,13 @@ MonoBehaviour:
   coordenadaY: 7
   puntosMovimientoRestantes: 3
   puntosMovimientoMaximos: 3
+  yaSeHaMovido: 0
+  seHaDesplazadoEsteTurno: 0
+  haEvolucionado: 0
+  haElegidoStayStillEsteTurno: 0
+  haEjecutadoOtraAccionEsteTurno: 0
+  haRecibidoRecompensaStayStillEsteTurno: 0
+  datosTropa: {fileID: 4961075268366666948}
 --- !u!212 &2525263202369781917
 SpriteRenderer:
   serializedVersion: 2
@@ -162,3 +171,33 @@ MonoBehaviour:
   sprite1: {fileID: 7666189424162989336, guid: 8121b236687a431488d8a83dc6284b1e, type: 3}
   sprite2: {fileID: -819853127363253537, guid: 74160747eb427844f9f6793654a6db51, type: 3}
   sprite3: {fileID: 2149254014635000289, guid: 6c577b7cfba4b45458ea2b65ac5bfd79, type: 3}
+--- !u!114 &4961075268366666948
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7207040105007839085}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3fbe84960fecfc24580a0286ae219c06, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DatosTropa
+  nombreTropa: Fennekin
+  tipoTropa: 3
+  nivel: 0
+--- !u!114 &-1795354794368861108
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7207040105007839085}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3a859bcf1f09c3649bdca954ee41e1af, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SaludPersonaje
+  vidaInicial: 50
+  vidaMaxima: 100
+  vidaActual: 50

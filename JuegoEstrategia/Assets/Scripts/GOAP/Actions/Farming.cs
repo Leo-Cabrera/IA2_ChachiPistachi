@@ -38,7 +38,6 @@ public class Farming : GAction
 
     public override bool PrePerform()
     {
-        base.goalSatisfied = false;
 
         monedaRecogida = false;
 
@@ -53,11 +52,11 @@ public class Farming : GAction
             return false;
 
         base.unidad.puntosMovimientoRestantes = 0;
-
         agent.RefreshBeliefs();
+        agent.beliefs.RemoveState("turnoIntacto");
+        unidad.yaSeHaMovido = true;
+       
 
-        // Si no ha recogido la moneda, el objetivo no se elimina.
-        base.goalSatisfied = monedaRecogida;
 
         return true;
     }
@@ -125,7 +124,6 @@ public class Farming : GAction
             monedaRecogida = true;
 
             unidad.puntosMovimientoRestantes = 0;
-            unidad.yaSeHaMovido = true;
 
             agent.RefreshBeliefs();
 
@@ -150,7 +148,6 @@ public class Farming : GAction
             );
 
             unidad.puntosMovimientoRestantes = 0;
-            unidad.yaSeHaMovido = true;
 
             agent.RefreshBeliefs();
 
@@ -216,9 +213,7 @@ public class Farming : GAction
         }
 
         unidad.puntosMovimientoRestantes = 0;
-        unidad.yaSeHaMovido = true;
 
-        agent.RefreshBeliefs();
 
         if (!monedaRecogida)
         {

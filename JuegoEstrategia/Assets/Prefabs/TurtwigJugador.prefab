@@ -13,6 +13,8 @@ GameObject:
   - component: {fileID: 2525263202369781917}
   - component: {fileID: 8525752196590349003}
   - component: {fileID: -3464434637585970585}
+  - component: {fileID: 5568584367087682550}
+  - component: {fileID: 4476909932332818128}
   m_Layer: 0
   m_Name: TurtwigJugador
   m_TagString: Untagged
@@ -52,6 +54,13 @@ MonoBehaviour:
   coordenadaY: 7
   puntosMovimientoRestantes: 3
   puntosMovimientoMaximos: 3
+  yaSeHaMovido: 0
+  seHaDesplazadoEsteTurno: 0
+  haEvolucionado: 0
+  haElegidoStayStillEsteTurno: 0
+  haEjecutadoOtraAccionEsteTurno: 0
+  haRecibidoRecompensaStayStillEsteTurno: 0
+  datosTropa: {fileID: 5568584367087682550}
 --- !u!212 &2525263202369781917
 SpriteRenderer:
   serializedVersion: 2
@@ -162,3 +171,33 @@ MonoBehaviour:
   sprite1: {fileID: 5003463971551369434, guid: 329d3e7636ef2be41a83380228ef8eff, type: 3}
   sprite2: {fileID: -5798160455749411644, guid: 53152fe182742214a93fcacaa0ba1102, type: 3}
   sprite3: {fileID: -4607827607917979629, guid: 9363e705bb0b0444bb75f0217595f88b, type: 3}
+--- !u!114 &5568584367087682550
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7207040105007839085}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3fbe84960fecfc24580a0286ae219c06, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DatosTropa
+  nombreTropa: Turtwig
+  tipoTropa: 4
+  nivel: 0
+--- !u!114 &4476909932332818128
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7207040105007839085}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3a859bcf1f09c3649bdca954ee41e1af, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SaludPersonaje
+  vidaInicial: 50
+  vidaMaxima: 100
+  vidaActual: 50

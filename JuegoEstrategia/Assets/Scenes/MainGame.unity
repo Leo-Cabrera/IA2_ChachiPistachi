@@ -921,6 +921,53 @@ PrefabInstance:
       insertIndex: -1
       addedObject: {fileID: 513722319}
   m_SourcePrefab: {fileID: 100100000, guid: c1c4e9aaff7d76546876b07cf9b2e85b, type: 3}
+--- !u!1 &404262612
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 404262614}
+  - component: {fileID: 404262613}
+  m_Layer: 0
+  m_Name: IAGlobal
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &404262613
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 404262612}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1a1e0e1239211064a83ae6cbc53d80b0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::IAGlobal
+  estado: 0
+  tienda: {fileID: 1170565854}
+  control: {fileID: 1956697599}
+--- !u!4 &404262614
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 404262612}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 927.0135, y: 345.62708, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &471855421
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -2781,6 +2828,7 @@ MonoBehaviour:
   control: {fileID: 1956697599}
   panelTienda: {fileID: 801885446}
   textoCompra: {fileID: 585791429}
+  ia: {fileID: 404262613}
 --- !u!4 &1170565855
 Transform:
   m_ObjectHideFlags: 0
@@ -4759,3 +4807,4 @@ SceneRoots:
   - {fileID: 2071333595}
   - {fileID: 1170565855}
   - {fileID: 951347679}
+  - {fileID: 404262614}

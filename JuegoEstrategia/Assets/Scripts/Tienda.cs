@@ -29,6 +29,7 @@ public class Tienda : MonoBehaviour
     public ControlUnidades control; //para acceder al mapa, a gestormonedas y las tropas de los equipos
     public GameObject panelTienda;  //para poder ocultar la ventana de la tienda cuando inicie la partida
     public TextMeshProUGUI textoCompra;  //para enseñar el texto de monedas, tropas...
+    public IAGlobal ia;
 
     //pasamos de parametros el prefab para conocer sus caracteristicas y luego si es o no jugador
     private HexTile BuscarCasilla(UnidadHex prefab, bool esJugador)
@@ -229,11 +230,14 @@ public class Tienda : MonoBehaviour
         //para que la IA tenga tropas compradas (provisional hasta la IA global)
         if (comprasIA.Count == 0)
         {
-            //provisionalmente la IA intentara comprar un producto de cada
-            for (int i = 0; i < productos.Count; i++)
+            if (ia == null) //si no esta aignado el campo de ia 
             {
-                Comprar(i, false);
+                Debug.LogError("Falta asignar la IA global.");
+                return;
             }
+
+            //mandamos que haga la compra comprobando todo lo que se tiene metido en IAGlobal
+            ia.ComprarTropas();
         }
 
         //comprobamos que la IA haya hecho compras

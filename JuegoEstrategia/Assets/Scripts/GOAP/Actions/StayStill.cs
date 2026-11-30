@@ -22,8 +22,9 @@ public class StayStill : GAction
 
     public override bool IsAchievable()
     {
-        return unidad != null && unidad.puntosMovimientoRestantes > 0;
+        return base.IsAchievable() && unidad != null && unidad.puntosMovimientoRestantes > 0;
     }
+
 
 
     public override float GetCost()

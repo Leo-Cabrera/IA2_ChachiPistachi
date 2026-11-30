@@ -26,6 +26,12 @@ public class Advance : GAction
         StartCoroutine(AdvanceCoroutine());
     }
 
+    public override bool IsAchievable()
+    {
+        return base.IsAchievable() && unidad != null && unidad.puntosMovimientoRestantes > 0;
+    }
+
+
     private IEnumerator AdvanceCoroutine()
     {
         if (base.unidad == null)

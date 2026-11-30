@@ -18,6 +18,12 @@ public class SearchHeal : GAction
         return true;
     }
 
+    public override bool IsAchievable()
+    {
+        return base.IsAchievable() && unidad != null && unidad.puntosMovimientoRestantes > 0;
+    }
+
+
     public override void IniciateAction()
     {
         finished = false;

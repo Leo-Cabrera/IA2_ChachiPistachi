@@ -20,12 +20,35 @@ public class Protect : GAction
         base.unidad.haRecibidoRecompensaStayStillEsteTurno = false;
         return true;
     }
+    public override bool IsAchievable()
+    {
+        if (unidad == null || unidad.puntosMovimientoRestantes <= 0) return false;
+        if (agent.objetivoUnidad == null) return false;
+
+        ControlUnidades control = ControlUnidades.instance;
+        if (control == null || control.evaluador == null) return false;
+
+        List<HexTile> ruta = control.evaluador.RutaHaciaUnidad(unidad, agent.objetivoUnidad);
+        if (ruta == null || ruta.Count <= 1) return false;
+
+        int coste = 0;
+        for (int i = 1; i < ruta.Count; i++)
+        {
+            int c = control.ObtenerCosteMovimiento(unidad, ruta[i]);
+            if (c == int.MaxValue) return false;
+            coste += c;
+        }
+        //que ejecute la acción si en este turno queda lo suficientemente cerca como para ser una amenaza
+        //si no lo es no vale la pena proteger
+        int pmDosTurnos = unidad.puntosMovimientoRestantes + unidad.puntosMovimientoMaximos; 
+        return coste <= pmDosTurnos;
+    }
+
 
     public override void IniciateAction()
     {
         finished = false;
         StartCoroutine(ProtectCoroutine());
-        finished = true;
     }
     private IEnumerator ProtectCoroutine()
     {

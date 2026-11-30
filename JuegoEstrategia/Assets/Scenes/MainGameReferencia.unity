@@ -3071,6 +3071,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: FennekinEnemigo
       objectReference: {fileID: 0}
+    - target: {fileID: 5561800943413070640, guid: 09da34916eb0e7d49a97f39c674aca03, type: 3}
+      propertyPath: actionName
+      value: Proteger
+      objectReference: {fileID: 0}
     - target: {fileID: 8252373339631487730, guid: 09da34916eb0e7d49a97f39c674aca03, type: 3}
       propertyPath: cost
       value: 1

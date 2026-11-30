@@ -24,6 +24,7 @@ GameObject:
   - component: {fileID: 5938060541190796347}
   - component: {fileID: 7117856987417638217}
   - component: {fileID: 8067220388183722371}
+  - component: {fileID: -4144176857871803648}
   m_Layer: 0
   m_Name: TurtwigEnemigo
   m_TagString: Untagged
@@ -70,6 +71,11 @@ MonoBehaviour:
   lastAction: {fileID: 0}
   unidad: {fileID: 0}
   unitIndex: 0
+  rutaCache: []
+  rutaCacheValida: 0
+  destinoActual: {fileID: 0}
+  objetivoUnidad: {fileID: 0}
+  control: {fileID: 0}
 --- !u!114 &5935997169434621796
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -95,7 +101,6 @@ MonoBehaviour:
     value: 0
   running: 0
   finished: 0
-  goalSatisfied: 0
   unidad: {fileID: 0}
   agent: {fileID: 0}
 --- !u!114 &2939661591194811299
@@ -119,7 +124,6 @@ MonoBehaviour:
     value: 0
   running: 0
   finished: 0
-  goalSatisfied: 0
   unidad: {fileID: 0}
   agent: {fileID: 0}
 --- !u!114 &3647024646582726775
@@ -145,7 +149,6 @@ MonoBehaviour:
     value: 0
   running: 0
   finished: 0
-  goalSatisfied: 0
   unidad: {fileID: 0}
   agent: {fileID: 0}
 --- !u!114 &1450287039011954404
@@ -173,7 +176,6 @@ MonoBehaviour:
     value: 0
   running: 0
   finished: 0
-  goalSatisfied: 0
   unidad: {fileID: 0}
   agent: {fileID: 0}
 --- !u!114 &1354839991205210669
@@ -199,7 +201,6 @@ MonoBehaviour:
     value: 1
   running: 0
   finished: 0
-  goalSatisfied: 0
   unidad: {fileID: 0}
   agent: {fileID: 0}
 --- !u!114 &7808385183692636022
@@ -225,7 +226,6 @@ MonoBehaviour:
     value: 0
   running: 0
   finished: 0
-  goalSatisfied: 0
   unidad: {fileID: 0}
   agent: {fileID: 0}
 --- !u!114 &1041370729253136426
@@ -253,7 +253,6 @@ MonoBehaviour:
     value: 1
   running: 0
   finished: 0
-  goalSatisfied: 0
   unidad: {fileID: 0}
   agent: {fileID: 0}
 --- !u!114 &3778943304033310939
@@ -274,6 +273,11 @@ MonoBehaviour:
   puntosMovimientoRestantes: 3
   puntosMovimientoMaximos: 3
   yaSeHaMovido: 0
+  seHaDesplazadoEsteTurno: 0
+  haEvolucionado: 0
+  haElegidoStayStillEsteTurno: 0
+  haEjecutadoOtraAccionEsteTurno: 0
+  haRecibidoRecompensaStayStillEsteTurno: 0
   datosTropa: {fileID: 5938060541190796347}
 --- !u!212 &3125106428952465553
 SpriteRenderer:
@@ -427,3 +431,26 @@ MonoBehaviour:
   vidaInicial: 50
   vidaMaxima: 100
   vidaActual: 50
+--- !u!114 &-4144176857871803648
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3899122756539482887}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 17584ff5988770749a2d787ac8eb6ed7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Patrullar
+  actionName: Action
+  cost: 1
+  duration: 0
+  preConditions:
+  - key: 
+    value: 0
+  afterEffects: []
+  running: 0
+  finished: 0
+  unidad: {fileID: 0}
+  agent: {fileID: 0}

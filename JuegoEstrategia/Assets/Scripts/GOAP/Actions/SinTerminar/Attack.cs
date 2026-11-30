@@ -20,14 +20,19 @@ public class Attack : GAction
         return true;
     }
 
+
     public override void IniciateAction()
     {
         finished = false;
         Debug.Log(base.unidad.datosTropa.nombreTropa + " Ha atacado");
 
+        SaludPersonaje saludEnemigo = base.agent.objetivoUnidad.saludPersonaje;
 
-
-
+        if(saludEnemigo != null)
+        {
+            //saludEnemigo.RecibirAtaque()
+        }
+ 
         finished = true;
     }
 }

@@ -50,4 +50,9 @@ public class SaludPersonaje : MonoBehaviour
 
         Debug.Log("Vida actual: " + vidaActual);
     }
+
+    public void RecibirAtaque(int value)
+    {
+        vidaActual -= value;
+    }
 }

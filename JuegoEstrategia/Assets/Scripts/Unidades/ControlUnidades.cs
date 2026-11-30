@@ -53,6 +53,21 @@ public class ControlUnidades : MonoBehaviour
 
     private void Update()
     {
+        // Comprobar que existe el GameManager.
+        if (GameManager.instance == null)
+            return;
+
+        if (!GameManager.instance.TurnoJugador())
+        {
+            if (!unidadesAliadasReiniciadas)
+                ReiniciarUnidadesAliadas();
+        }
+        else
+        {
+            if (!unidadesEnemigasReiniciadas)
+                ReiniciarUnidadesEnemigas();
+        }
+
         //en cuanto partidainiciada sea true el metodo se ejecutara como siempre
         if (!GameManager.instance.partidaIniciada)
         {

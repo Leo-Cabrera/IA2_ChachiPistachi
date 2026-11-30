@@ -40,7 +40,7 @@ public class Protect : GAction
         }
         //que ejecute la acción si en este turno queda lo suficientemente cerca como para ser una amenaza
         //si no lo es no vale la pena proteger
-        int pmDosTurnos = unidad.puntosMovimientoRestantes + unidad.puntosMovimientoMaximos; 
+        int pmDosTurnos = unidad.puntosMovimientoRestantes + unidad.puntosMovimientoMaximos;
         return coste <= pmDosTurnos;
     }
 
@@ -90,7 +90,7 @@ public class Protect : GAction
         }
         List<HexTile> ruta = agent.rutaCache;
 
-        
+
         if (ruta == null || ruta.Count <= 1)
         {
             Debug.Log(base.unidad.datosTropa.nombreTropa +
@@ -122,7 +122,7 @@ public class Protect : GAction
             );
         }
 
-        Debug.Log("he protegido");
+        Debug.Log(base.unidad.datosTropa.nombreTropa + " Ha ido a proteger");
 
 
 

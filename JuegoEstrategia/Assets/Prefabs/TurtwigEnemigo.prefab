@@ -79,6 +79,7 @@ MonoBehaviour:
   destinoActual: {fileID: 0}
   objetivoUnidad: {fileID: 0}
   control: {fileID: 0}
+  objetivoAsignadoPorIAGlobal: 0
 --- !u!114 &5935997169434621796
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -95,7 +96,7 @@ MonoBehaviour:
   cost: 1
   duration: 0
   preConditions:
-  - key: EstarAlLado
+  - key: EnemigoAlLado
     value: 1
   afterEffects:
   - key: Atacar
@@ -225,7 +226,7 @@ MonoBehaviour:
   duration: 0
   preConditions: []
   afterEffects:
-  - key: Protect
+  - key: Proteger
     value: 1
   running: 0
   finished: 0

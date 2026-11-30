@@ -291,7 +291,7 @@ public class GAgent : MonoBehaviour
         else
             beliefs.RemoveState("puedeMoverse");
 
-        if (EnemigoAlLado())
+        if (EnemigoAlLado() || AliadoAlLado())
         {
             beliefs.SetState("preparadoAtacar", 1);
         }
@@ -318,6 +318,44 @@ public class GAgent : MonoBehaviour
             return false;
 
         foreach (UnidadHex jugador in control.tropasJugador)
+        {
+            if (jugador == null)
+                continue;
+
+            int distancia = control.evaluador.DistanciaHex(
+                casillaActual,
+                jugador
+            );
+
+            if (distancia == 1)
+            {
+                objetivoUnidad = jugador;
+                destinoActual = null;
+                return true;
+
+            }
+        }
+
+        return false;
+    }
+    private bool AliadoAlLado()
+    {
+        if (control == null ||
+            control.grid == null ||
+            control.evaluador == null)
+        {
+            return false;
+        }
+
+        HexTile casillaActual = control.grid.ObtenerCasilla(
+            unidad.coordenadaX,
+            unidad.coordenadaY
+        );
+
+        if (casillaActual == null)
+            return false;
+
+        foreach (UnidadHex jugador in control.tropasEnemigas)
         {
             if (jugador == null)
                 continue;

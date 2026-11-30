@@ -196,11 +196,7 @@ public class Farming : GAction
                 siguiente.monedaEnCasilla == null)
             {
 
-                Debug.Log(
-                    "[Farming] " +
-                    unidad.datosTropa.nombreTropa +
-                    " ha recogido una moneda."
-                );
+                Debug.Log(base.unidad.datosTropa.nombreTropa + " Ha ido a por una moneda");
 
                 break;
             }

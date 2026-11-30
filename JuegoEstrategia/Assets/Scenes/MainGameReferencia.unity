@@ -622,21 +622,9 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 2939661591194811299, guid: 7babcd7b2c9fc9d42b3a3c33c6a56e88, type: 3}
-      propertyPath: m_Enabled
-      value: 1
-      objectReference: {fileID: 0}
     - target: {fileID: 3899122756539482887, guid: 7babcd7b2c9fc9d42b3a3c33c6a56e88, type: 3}
       propertyPath: m_Name
       value: TurtwigEnemigo
-      objectReference: {fileID: 0}
-    - target: {fileID: 5935997169434621796, guid: 7babcd7b2c9fc9d42b3a3c33c6a56e88, type: 3}
-      propertyPath: preConditions.Array.data[0].key
-      value: EnemigoAlLado
-      objectReference: {fileID: 0}
-    - target: {fileID: 5938060541190796347, guid: 7babcd7b2c9fc9d42b3a3c33c6a56e88, type: 3}
-      propertyPath: nivel
-      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -1684,6 +1672,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
+  - {fileID: 1290409925}
   - {fileID: 2035311092}
   - {fileID: 916484320}
   m_Father: {fileID: 0}
@@ -1825,6 +1814,22 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1240928910}
   m_CullTransparentMesh: 1
+--- !u!4 &1290409925 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 1116170461080953915, guid: 058f51e467ce995419293d1fe7960777, type: 3}
+  m_PrefabInstance: {fileID: 1641838865}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1290409930 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 3778943304033310939, guid: 058f51e467ce995419293d1fe7960777, type: 3}
+  m_PrefabInstance: {fileID: 1641838865}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ac4ba650b5104bf459e95adbfcaa213f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UnidadHex
 --- !u!1 &1393154645
 GameObject:
   m_ObjectHideFlags: 0
@@ -2239,6 +2244,91 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1621423015}
   m_CullTransparentMesh: 1
+--- !u!1001 &1641838865
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1193906206}
+    m_Modifications:
+    - target: {fileID: 1116170461080953915, guid: 058f51e467ce995419293d1fe7960777, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 3.8067431
+      objectReference: {fileID: 0}
+    - target: {fileID: 1116170461080953915, guid: 058f51e467ce995419293d1fe7960777, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -2.5131168
+      objectReference: {fileID: 0}
+    - target: {fileID: 1116170461080953915, guid: 058f51e467ce995419293d1fe7960777, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1116170461080953915, guid: 058f51e467ce995419293d1fe7960777, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1116170461080953915, guid: 058f51e467ce995419293d1fe7960777, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1116170461080953915, guid: 058f51e467ce995419293d1fe7960777, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1116170461080953915, guid: 058f51e467ce995419293d1fe7960777, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1116170461080953915, guid: 058f51e467ce995419293d1fe7960777, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1116170461080953915, guid: 058f51e467ce995419293d1fe7960777, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1116170461080953915, guid: 058f51e467ce995419293d1fe7960777, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3778943304033310939, guid: 058f51e467ce995419293d1fe7960777, type: 3}
+      propertyPath: coordenadaX
+      value: 13
+      objectReference: {fileID: 0}
+    - target: {fileID: 3778943304033310939, guid: 058f51e467ce995419293d1fe7960777, type: 3}
+      propertyPath: coordenadaY
+      value: 8
+      objectReference: {fileID: 0}
+    - target: {fileID: 3899122756539482887, guid: 058f51e467ce995419293d1fe7960777, type: 3}
+      propertyPath: m_Name
+      value: HappinyEnemigo
+      objectReference: {fileID: 0}
+    - target: {fileID: 5465558580969351814, guid: 058f51e467ce995419293d1fe7960777, type: 3}
+      propertyPath: afterEffects.Array.size
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 5465558580969351814, guid: 058f51e467ce995419293d1fe7960777, type: 3}
+      propertyPath: preConditions.Array.data[0].key
+      value: EnemigoAlLado
+      objectReference: {fileID: 0}
+    - target: {fileID: 5465558580969351814, guid: 058f51e467ce995419293d1fe7960777, type: 3}
+      propertyPath: afterEffects.Array.data[2].value
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7588292097430021529, guid: 058f51e467ce995419293d1fe7960777, type: 3}
+      propertyPath: afterEffects.Array.data[0].key
+      value: EnemigoAlLado
+      objectReference: {fileID: 0}
+    - target: {fileID: 8876019861358066597, guid: 058f51e467ce995419293d1fe7960777, type: 3}
+      propertyPath: afterEffects.Array.data[1].key
+      value: EnemigoAlLado
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 058f51e467ce995419293d1fe7960777, type: 3}
 --- !u!1 &1657913296
 GameObject:
   m_ObjectHideFlags: 0
@@ -2758,6 +2848,7 @@ MonoBehaviour:
   tropasEnemigas:
   - {fileID: 916484315}
   - {fileID: 2035311087}
+  - {fileID: 1290409930}
   prefabPuntoMovimiento: {fileID: 4068465308711417416, guid: e61d956a7a6d6c74f81b78cade51a7e8, type: 3}
   movimientoEnCurso: 0
   textoPuntosMovimiento: {fileID: 192775755}
@@ -3070,14 +3161,6 @@ PrefabInstance:
     - target: {fileID: 3899122756539482887, guid: 09da34916eb0e7d49a97f39c674aca03, type: 3}
       propertyPath: m_Name
       value: FennekinEnemigo
-      objectReference: {fileID: 0}
-    - target: {fileID: 5561800943413070640, guid: 09da34916eb0e7d49a97f39c674aca03, type: 3}
-      propertyPath: actionName
-      value: Proteger
-      objectReference: {fileID: 0}
-    - target: {fileID: 8252373339631487730, guid: 09da34916eb0e7d49a97f39c674aca03, type: 3}
-      propertyPath: cost
-      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

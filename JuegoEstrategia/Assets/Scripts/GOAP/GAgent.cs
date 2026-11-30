@@ -48,6 +48,8 @@ public class GAgent : MonoBehaviour
     [HideInInspector] public UnidadHex objetivoUnidad;
     [HideInInspector] public ControlUnidades control;
 
+    [HideInInspector] public bool objetivoAsignadoPorIAGlobal;
+
 
     protected virtual void Start()
     {
@@ -339,6 +341,7 @@ public class GAgent : MonoBehaviour
 
     private bool AsignarDestino(SubGoal sg)
     {
+        if (objetivoAsignadoPorIAGlobal) return true;
         string clave = sg.sgoals.Keys.First();
         rutaCacheValida = false;
 

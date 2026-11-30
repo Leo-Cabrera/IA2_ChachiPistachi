@@ -60,8 +60,11 @@ public class ControlUnidades : MonoBehaviour
     
     private void Update()
     {
-        if (!GameManager.instance.partidaIniciada)
+        // Comprobar que existe el GameManager.
+        if (GameManager.instance == null || 
+            !GameManager.instance.partidaIniciada)
             return;
+        
 
         if (!GameManager.instance.TurnoJugador())
         {

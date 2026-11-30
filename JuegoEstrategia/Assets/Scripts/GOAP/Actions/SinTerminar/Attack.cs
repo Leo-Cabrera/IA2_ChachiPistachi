@@ -27,7 +27,9 @@ public class Attack : GAction
 
         agent.beliefs.RemoveState("preparadoAtacar");
         agent.beliefs.RemoveState("turnoIntacto");
-
+        unidad.yaSeHaMovido = true;
+        base.unidad.haElegidoStayStillEsteTurno = false;
+        base.unidad.haRecibidoRecompensaStayStillEsteTurno = false;
         return true;
     }
 

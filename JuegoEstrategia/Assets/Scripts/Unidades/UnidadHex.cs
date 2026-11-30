@@ -58,7 +58,6 @@ public class UnidadHex : MonoBehaviour
     public bool PuedeRecibirRecompensaStayStill()
     {
         return haElegidoStayStillEsteTurno &&
-               !haEjecutadoOtraAccionEsteTurno &&
                !haRecibidoRecompensaStayStillEsteTurno;
     }
 

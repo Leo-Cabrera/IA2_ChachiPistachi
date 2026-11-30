@@ -4,61 +4,65 @@ using System.Collections.Generic;
 
 public class Farming : GAction
 {
-    private bool monedaRecogida = false;
 
+    public override bool PrePerform()
+    {
+        return base.unidad != null &&
+               agent.beliefs.HasState("puedeMoverse");
+    }
+
+    public override bool PostPerform()
+    {
+        agent.RefreshBeliefs();
+        agent.beliefs.RemoveState("turnoIntacto");
+        unidad.yaSeHaMovido = true;
+        base.unidad.haElegidoStayStillEsteTurno = false;
+        base.unidad.haRecibidoRecompensaStayStillEsteTurno = false;
+
+        return true;
+    }
 
     // El planificador solo podrá utilizar Farming
     // cuando exista una moneda con una ruta válida.
     public override bool IsAchievable()
     {
-        if (base.unidad == null)
-            return false;
+        if (unidad == null || unidad.puntosMovimientoRestantes <= 0) return false;
+        if (agent.destinoActual == null) return false;
 
         ControlUnidades control = ControlUnidades.instance;
+        if (control == null || control.evaluador == null) return false;
 
-        if (control == null ||
-            control.evaluador == null)
+        List<HexTile> ruta = control.evaluador.RutaHaciaTile(unidad, agent.destinoActual);
+        if (ruta == null || ruta.Count <= 1) return false;
+
+        int primerCoste = control.ObtenerCosteMovimiento(unidad, ruta[1]);
+        return primerCoste != int.MaxValue
+            && primerCoste <= unidad.puntosMovimientoRestantes;
+    }
+
+
+    public override float GetCost()
+    {
+        if (agent.destinoActual == null) return float.MaxValue;
+        if (agent.destinoActual.monedaEnCasilla == null) return float.MaxValue;
+
+        int valorMoneda = agent.destinoActual.monedaEnCasilla.GetComponent<Moneda>().valor;
+
+        int quieto = Mathf.Clamp(unidad.datosTropa.nivel, 0, 2) + 1;
+
+        List<HexTile> ruta = base.agent.control.evaluador.RutaHaciaTile(unidad, agent.destinoActual);
+        if (ruta == null || ruta.Count <= 1) return float.MaxValue;
+
+        int costeTotal = 0;
+        for (int i = 1; i < ruta.Count; i++)
         {
-            return false;
+            int c = base.agent.control.ObtenerCosteMovimiento(unidad, ruta[i]);
+            if (c == int.MaxValue) return float.MaxValue;
+            costeTotal += c;
         }
 
-        HexTile monedaObjetivo;
-
-        List<HexTile> ruta =
-            control.evaluador.ElegirRutaHaciaMoneda(
-                base.unidad,
-                out monedaObjetivo
-            );
-
-        return monedaObjetivo != null &&
-               ruta != null &&
-               ruta.Count > 0;
-    }
-
-
-    public override bool PrePerform()
-    {
-
-        monedaRecogida = false;
-
-        return base.unidad != null &&
-               agent.beliefs.HasState("turnoIntacto");
-    }
-
-
-    public override bool PostPerform()
-    {
-        if (base.unidad == null)
-            return false;
-
-        base.unidad.puntosMovimientoRestantes = 0;
-        agent.RefreshBeliefs();
-        agent.beliefs.RemoveState("turnoIntacto");
-        unidad.yaSeHaMovido = true;
-       
-
-
-        return true;
+        int turnos = Mathf.CeilToInt(costeTotal / (float)unidad.puntosMovimientoMaximos);
+        return 10f - valorMoneda + turnos * quieto;
     }
 
 
@@ -101,8 +105,6 @@ public class Farming : GAction
             Debug.LogError(
                 "[Farming] Faltan referencias en ControlUnidades."
             );
-
-            unidad.puntosMovimientoRestantes = 0;
             finished = true;
             yield break;
         }
@@ -120,37 +122,30 @@ public class Farming : GAction
                 casillaActual,
                 unidad
             );
-
-            monedaRecogida = true;
-
-            unidad.puntosMovimientoRestantes = 0;
-
-            agent.RefreshBeliefs();
-
             finished = true;
             yield break;
         }
+        if (!agent.rutaCacheValida)
+        {
+            if (agent.objetivoUnidad == null && agent.destinoActual == null)
+            {
+                finished = true;
+                yield break;
+            }
 
-        HexTile monedaObjetivo;
+            agent.rutaCache = control.evaluador.RutaHaciaTile(unidad, agent.destinoActual);
+            agent.rutaCacheValida = true;
+        }
 
-        List<HexTile> ruta =
-            control.evaluador.ElegirRutaHaciaMoneda(
-                unidad,
-                out monedaObjetivo
-            );
+        List<HexTile> ruta = agent.rutaCache;
 
         if (ruta == null ||
             ruta.Count <= 1 ||
-            monedaObjetivo == null)
+            agent.destinoActual == null)
         {
             Debug.Log(
                 "[Farming] No encuentra una ruta válida."
             );
-
-            unidad.puntosMovimientoRestantes = 0;
-
-            agent.RefreshBeliefs();
-
             finished = true;
             yield break;
         }
@@ -159,8 +154,8 @@ public class Farming : GAction
             "[Farming] " +
             unidad.datosTropa.nombreTropa +
             " se dirige a la moneda de (" +
-            monedaObjetivo.coordenadaX + "," +
-            monedaObjetivo.coordenadaY + ")."
+            agent.destinoActual.coordenadaX + "," +
+            agent.destinoActual.coordenadaY + ")."
         );
 
         for (int i = 1; i < ruta.Count; i++)
@@ -197,30 +192,14 @@ public class Farming : GAction
             }
 
             // MoverUnidad ya recoge la moneda automáticamente.
-            if (siguiente == monedaObjetivo &&
+            if (siguiente == agent.destinoActual &&
                 siguiente.monedaEnCasilla == null)
             {
-                monedaRecogida = true;
 
-                Debug.Log(
-                    "[Farming] " +
-                    unidad.datosTropa.nombreTropa +
-                    " ha recogido una moneda."
-                );
+                Debug.Log(base.unidad.datosTropa.nombreTropa + " Ha ido a por una moneda");
 
                 break;
             }
-        }
-
-        unidad.puntosMovimientoRestantes = 0;
-
-
-        if (!monedaRecogida)
-        {
-            Debug.Log(
-                "[Farming] Continuará buscando la moneda " +
-                "en el siguiente turno."
-            );
         }
 
         yield return new WaitForSeconds(base.duration);

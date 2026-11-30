@@ -10,11 +10,13 @@ GameObject:
   m_Component:
   - component: {fileID: 1116170461080953915}
   - component: {fileID: 5429739945006971982}
-  - component: {fileID: 8876019861358066597}
-  - component: {fileID: 7561949087532749601}
-  - component: {fileID: 6049992319896841723}
-  - component: {fileID: 2057835646645930373}
   - component: {fileID: 5465558580969351814}
+  - component: {fileID: 7588292097430021529}
+  - component: {fileID: 8876019861358066597}
+  - component: {fileID: 6049992319896841723}
+  - component: {fileID: 7561949087532749601}
+  - component: {fileID: 2057835646645930373}
+  - component: {fileID: -5790518225108862761}
   - component: {fileID: 3778943304033310939}
   - component: {fileID: 3125106428952465553}
   - component: {fileID: 2785033800390061884}
@@ -57,11 +59,13 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HAPPINY
   actions:
-  - {fileID: 8876019861358066597}
-  - {fileID: 7561949087532749601}
-  - {fileID: 6049992319896841723}
-  - {fileID: 2057835646645930373}
   - {fileID: 5465558580969351814}
+  - {fileID: 7588292097430021529}
+  - {fileID: 8876019861358066597}
+  - {fileID: 6049992319896841723}
+  - {fileID: 7561949087532749601}
+  - {fileID: 2057835646645930373}
+  - {fileID: -5790518225108862761}
   currentAction: {fileID: 0}
   lastAction: {fileID: 0}
   unidad: {fileID: 0}
@@ -71,6 +75,63 @@ MonoBehaviour:
   destinoActual: {fileID: 0}
   objetivoUnidad: {fileID: 0}
   control: {fileID: 0}
+  objetivoAsignadoPorIAGlobal: 0
+--- !u!114 &5465558580969351814
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3899122756539482887}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b2483a06d62f3fe4ca346ff7160f23c1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Heal
+  actionName: Heal
+  cost: 1
+  duration: 0
+  preConditions:
+  - key: AliadoAlLado
+    value: 1
+  afterEffects:
+  - key: Curar
+    value: 1
+  - key: TurnoIntacto
+    value: 0
+  - key: Curarse
+    value: 0
+  running: 0
+  finished: 0
+  unidad: {fileID: 0}
+  agent: {fileID: 0}
+--- !u!114 &7588292097430021529
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3899122756539482887}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a279cc1668000fd42a40903379729026, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Advance
+  actionName: Advance
+  cost: 1
+  duration: 0
+  preConditions: []
+  afterEffects:
+  - key: AliadoAlLado
+    value: 1
+  - key: TurnoIntacto
+    value: 0
+  - key: ConseguirMonedas
+    value: 1
+  running: 0
+  finished: 0
+  unidad: {fileID: 0}
+  agent: {fileID: 0}
 --- !u!114 &8876019861358066597
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -88,6 +149,33 @@ MonoBehaviour:
   duration: 0
   preConditions: []
   afterEffects:
+  - key: turnoIntacto
+    value: 0
+  - key: AliadoAlLado
+    value: 1
+  running: 0
+  finished: 0
+  unidad: {fileID: 0}
+  agent: {fileID: 0}
+--- !u!114 &6049992319896841723
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3899122756539482887}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e60857a0cc78a4941ab361e2efa8457e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Farming
+  actionName: Farming
+  cost: 1
+  duration: 0
+  preConditions: []
+  afterEffects:
+  - key: ConseguirMonedas
+    value: 1
   - key: turnoIntacto
     value: 0
   running: 0
@@ -112,31 +200,6 @@ MonoBehaviour:
   preConditions:
   - key: turnoIntacto
     value: 1
-  afterEffects:
-  - key: ConseguirMonedas
-    value: 1
-  - key: turnoIntacto
-    value: 0
-  running: 0
-  finished: 0
-  unidad: {fileID: 0}
-  agent: {fileID: 0}
---- !u!114 &6049992319896841723
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3899122756539482887}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e60857a0cc78a4941ab361e2efa8457e, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Farming
-  actionName: Farming
-  cost: 1
-  duration: 0
-  preConditions: []
   afterEffects:
   - key: ConseguirMonedas
     value: 1
@@ -171,7 +234,7 @@ MonoBehaviour:
   finished: 0
   unidad: {fileID: 0}
   agent: {fileID: 0}
---- !u!114 &5465558580969351814
+--- !u!114 &-5790518225108862761
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -180,17 +243,15 @@ MonoBehaviour:
   m_GameObject: {fileID: 3899122756539482887}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b2483a06d62f3fe4ca346ff7160f23c1, type: 3}
+  m_Script: {fileID: 11500000, guid: 17584ff5988770749a2d787ac8eb6ed7, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Heal
-  actionName: Heal
+  m_EditorClassIdentifier: Assembly-CSharp::Patrullar
+  actionName: Patrullar
   cost: 1
   duration: 0
-  preConditions:
-  - key: AliadoAlLado
-    value: 1
+  preConditions: []
   afterEffects:
-  - key: Curar
+  - key: Patrullar
     value: 1
   - key: TurnoIntacto
     value: 0

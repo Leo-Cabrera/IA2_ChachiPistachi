@@ -48,6 +48,8 @@ public class GAgent : MonoBehaviour
     [HideInInspector] public UnidadHex objetivoUnidad;
     [HideInInspector] public ControlUnidades control;
 
+    [HideInInspector] public bool objetivoAsignadoPorIAGlobal;
+
 
     protected virtual void Start()
     {
@@ -191,6 +193,7 @@ public class GAgent : MonoBehaviour
         turnFinished = false;
         planningAttempted = false;
         rutaCacheValida = false;
+        unidad.haElegidoStayStillEsteTurno = false;
 
         planner = null;
         actionQueue = null;
@@ -229,14 +232,41 @@ public class GAgent : MonoBehaviour
 
         foreach (SubGoal sg in availableGoals)
         {
+            string nombreObjetivo = sg.sgoals.Keys.First();
+
             if (!AsignarDestino(sg))
+            {
+                Debug.LogWarning(
+                    "[GOAP] No se ha podido asignar un destino para: " +
+                    nombreObjetivo
+                );
+
                 continue;
+            }
+
+            if (nombreObjetivo == "Patrullar")
+            {
+                Debug.Log(
+                    "[GOAP] Destino de patrulla asignado: (" +
+                    destinoActual.coordenadaX + ", " +
+                    destinoActual.coordenadaY + ")"
+                );
+            }
+
             actionQueue = planner.plan(actions, sg.sgoals, beliefs);
 
             if (actionQueue != null && actionQueue.Count > 0)
             {
+               
+
                 currentGoal = sg;
                 break;
+            }
+            else
+            {
+                Debug.LogWarning(
+                    "[GOAP] NO PLAN para el objetivo: " + nombreObjetivo
+                );
             }
         }
 
@@ -269,7 +299,9 @@ public class GAgent : MonoBehaviour
         else
             beliefs.RemoveState("puedeMoverse");
 
-        if (EnemigoAlLado() && !unidad.yaHaAtacadoEsteTurno)
+
+        if (EnemigoAlLado() && !unidad.yaHaAtacadoEsteTurno || AliadoAlLado())
+
         {
             beliefs.SetState("preparadoAtacar", 1);
         }
@@ -317,9 +349,48 @@ public class GAgent : MonoBehaviour
 
         return false;
     }
+    private bool AliadoAlLado()
+    {
+        if (control == null ||
+            control.grid == null ||
+            control.evaluador == null)
+        {
+            return false;
+        }
+
+        HexTile casillaActual = control.grid.ObtenerCasilla(
+            unidad.coordenadaX,
+            unidad.coordenadaY
+        );
+
+        if (casillaActual == null)
+            return false;
+
+        foreach (UnidadHex jugador in control.tropasEnemigas)
+        {
+            if (jugador == null)
+                continue;
+
+            int distancia = control.evaluador.DistanciaHex(
+                casillaActual,
+                jugador
+            );
+
+            if (distancia == 1)
+            {
+                objetivoUnidad = jugador;
+                destinoActual = null;
+                return true;
+
+            }
+        }
+
+        return false;
+    }
 
     private bool AsignarDestino(SubGoal sg)
     {
+        if (objetivoAsignadoPorIAGlobal) return true;
         string clave = sg.sgoals.Keys.First();
         rutaCacheValida = false;
 
@@ -347,12 +418,20 @@ public class GAgent : MonoBehaviour
             case "Huir":
                 destinoActual = control.evaluador.CasillaMasLejana(control.evaluador.ObtenerUnidadObjetivo(this.unidad));
                 objetivoUnidad = null;
+                Debug.Log("asignar destino: " + (destinoActual != null));
                 return destinoActual != null;
 
             case "Curar":
                 objetivoUnidad = control.evaluador.AliadoHeridoMasCercano(this.unidad);
                 destinoActual = null;
                 return objetivoUnidad != null;
+
+            case "Patrullar":
+                objetivoUnidad = null;
+                if (GestorWaypoints.Instancia == null)
+                    return false;
+                destinoActual = GestorWaypoints.Instancia.ObtenerDestinoPatrulla(unidad);
+                return destinoActual != null;
         }
         return false;
     }

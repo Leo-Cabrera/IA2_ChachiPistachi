@@ -16,6 +16,8 @@ public class Approach : GAction
         agent.RefreshBeliefs();
         agent.beliefs.RemoveState("turnoIntacto");
         unidad.yaSeHaMovido = true;
+        base.unidad.haElegidoStayStillEsteTurno = false;
+        base.unidad.haRecibidoRecompensaStayStillEsteTurno = false;
         return true;
     }
 
@@ -92,7 +94,7 @@ public class Approach : GAction
         if (ruta == null || ruta.Count <= 1)
         {
             Debug.Log(base.unidad.datosTropa.nombreTropa +
-                " no puede avanzar más este turno.");
+                " no puede aproximarse más este turno.");
 
             ActualizarPreparadoAtacar();
 

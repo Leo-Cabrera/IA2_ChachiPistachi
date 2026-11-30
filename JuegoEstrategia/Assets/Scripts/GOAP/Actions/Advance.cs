@@ -15,6 +15,8 @@ public class Advance : GAction
         agent.RefreshBeliefs();
         unidad.yaSeHaMovido = true;
         agent.beliefs.RemoveState("turnoIntacto");
+        base.unidad.haElegidoStayStillEsteTurno = false;
+        base.unidad.haRecibidoRecompensaStayStillEsteTurno = false;
         return true;
     }
 
@@ -23,6 +25,12 @@ public class Advance : GAction
         finished = false;
         StartCoroutine(AdvanceCoroutine());
     }
+
+    public override bool IsAchievable()
+    {
+        return base.IsAchievable() && unidad != null && unidad.puntosMovimientoRestantes > 0;
+    }
+
 
     private IEnumerator AdvanceCoroutine()
     {
@@ -100,10 +108,12 @@ public class Advance : GAction
 
         Debug.Log(
             base.unidad.datosTropa.nombreTropa +
-            " ha terminado su aproximación."
+            " ha terminado de avanzar."
         );
 
         finished = true;
     }
+
+
 
 }

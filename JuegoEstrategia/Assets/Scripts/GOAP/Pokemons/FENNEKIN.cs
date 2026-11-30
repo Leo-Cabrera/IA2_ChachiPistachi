@@ -12,7 +12,7 @@ public class FENNEKIN : GAgent
         goals.Add(atacar, 5);
 
         SubGoal curarse = new SubGoal("Curarse", 1, false);
-        goals.Add(curarse, 4);
+        goals.Add(curarse, 6);
 
         SubGoal huir = new SubGoal("Huir", 1, false);
         goals.Add(huir, 4);
@@ -25,5 +25,8 @@ public class FENNEKIN : GAgent
 
         //SubGoal curar = new SubGoal("Curar", 1, false);
         //goals.Add(curar, 1);
+
+        SubGoal patrullar = new SubGoal("Patrullar", 1, false);
+        goals.Add(patrullar, 0);
     }
 }

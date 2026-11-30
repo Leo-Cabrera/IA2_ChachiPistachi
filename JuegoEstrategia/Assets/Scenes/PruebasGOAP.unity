@@ -1106,6 +1106,50 @@ MonoBehaviour:
   finished: 0
   unidad: {fileID: 0}
   agent: {fileID: 0}
+--- !u!114 &916484337 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 8549097182479234058, guid: 09da34916eb0e7d49a97f39c674aca03, type: 3}
+  m_PrefabInstance: {fileID: 8034130202726779520}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 916484309}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 642e99c75ca1043468c8b8955ff0a160, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SearchHeal
+--- !u!114 &916484338 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 3475972982757749690, guid: 09da34916eb0e7d49a97f39c674aca03, type: 3}
+  m_PrefabInstance: {fileID: 8034130202726779520}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 916484309}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fcbd84e7a58a08d4996852e42c013bff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Flee
+--- !u!114 &916484339 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 5561800943413070640, guid: 09da34916eb0e7d49a97f39c674aca03, type: 3}
+  m_PrefabInstance: {fileID: 8034130202726779520}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 916484309}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1bd7dc1f463bb764995b538f5a007dce, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Protect
+--- !u!114 &916484346 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 8252373339631487730, guid: 09da34916eb0e7d49a97f39c674aca03, type: 3}
+  m_PrefabInstance: {fileID: 8034130202726779520}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 916484309}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ad447d50a8d5e2b459c19524096eca0c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::StayStill
 --- !u!1 &970767230
 GameObject:
   m_ObjectHideFlags: 0
@@ -2238,9 +2282,25 @@ PrefabInstance:
       value: 8
       objectReference: {fileID: 0}
     - target: {fileID: 8826220241584240971, guid: 09da34916eb0e7d49a97f39c674aca03, type: 3}
-      propertyPath: 'actions.Array.data[7]'
+      propertyPath: 'actions.Array.data[3]'
+      value: 
+      objectReference: {fileID: 916484339}
+    - target: {fileID: 8826220241584240971, guid: 09da34916eb0e7d49a97f39c674aca03, type: 3}
+      propertyPath: 'actions.Array.data[4]'
+      value: 
+      objectReference: {fileID: 916484338}
+    - target: {fileID: 8826220241584240971, guid: 09da34916eb0e7d49a97f39c674aca03, type: 3}
+      propertyPath: 'actions.Array.data[5]'
+      value: 
+      objectReference: {fileID: 916484337}
+    - target: {fileID: 8826220241584240971, guid: 09da34916eb0e7d49a97f39c674aca03, type: 3}
+      propertyPath: 'actions.Array.data[6]'
       value: 
       objectReference: {fileID: 916484330}
+    - target: {fileID: 8826220241584240971, guid: 09da34916eb0e7d49a97f39c674aca03, type: 3}
+      propertyPath: 'actions.Array.data[7]'
+      value: 
+      objectReference: {fileID: 916484346}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

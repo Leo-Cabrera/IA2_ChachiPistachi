@@ -5,8 +5,8 @@ using System.Collections.Generic;
 public abstract class GAction : MonoBehaviour
 {
     public string actionName = "Action";
-    public float cost = 1.0f;
-    public float duration = 0f;
+    [HideInInspector] public float cost = 1.0f;
+    [HideInInspector] public float duration = 0f;
 
     public WorldState[] preConditions;
     public WorldState[] afterEffects;

@@ -224,11 +224,6 @@ public class GAgent : MonoBehaviour
         {
             string nombreObjetivo = sg.sgoals.Keys.First();
 
-            Debug.Log(
-                "[GOAP] " + unidad.name +
-                " intenta conseguir: " + nombreObjetivo
-            );
-
             if (!AsignarDestino(sg))
             {
                 Debug.LogWarning(
@@ -252,9 +247,6 @@ public class GAgent : MonoBehaviour
 
             if (actionQueue != null && actionQueue.Count > 0)
             {
-                Debug.Log(
-                    "[GOAP] Plan encontrado para: " + nombreObjetivo
-                );
 
                 currentGoal = sg;
                 break;
@@ -373,6 +365,7 @@ public class GAgent : MonoBehaviour
             case "Huir":
                 destinoActual = control.evaluador.CasillaMasLejana(control.evaluador.ObtenerUnidadObjetivo(this.unidad));
                 objetivoUnidad = null;
+                Debug.Log("asignar destino: " + (destinoActual != null));
                 return destinoActual != null;
 
             case "Curar":

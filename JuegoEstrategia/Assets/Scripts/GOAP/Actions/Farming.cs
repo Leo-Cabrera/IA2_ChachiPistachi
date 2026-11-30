@@ -16,6 +16,9 @@ public class Farming : GAction
         agent.RefreshBeliefs();
         agent.beliefs.RemoveState("turnoIntacto");
         unidad.yaSeHaMovido = true;
+        base.unidad.haElegidoStayStillEsteTurno = false;
+        base.unidad.haRecibidoRecompensaStayStillEsteTurno = false;
+
         return true;
     }
 
@@ -59,9 +62,7 @@ public class Farming : GAction
         }
 
         int turnos = Mathf.CeilToInt(costeTotal / (float)unidad.puntosMovimientoMaximos);
-        float coste = -valorMoneda + turnos * quieto;
-        Debug.Log("el coste de farming es: " + coste);
-        return -valorMoneda + turnos * quieto;
+        return 10f - valorMoneda + turnos * quieto;
     }
 
 

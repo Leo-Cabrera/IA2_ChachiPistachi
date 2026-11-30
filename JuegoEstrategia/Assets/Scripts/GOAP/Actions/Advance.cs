@@ -15,6 +15,8 @@ public class Advance : GAction
         agent.RefreshBeliefs();
         unidad.yaSeHaMovido = true;
         agent.beliefs.RemoveState("turnoIntacto");
+        base.unidad.haElegidoStayStillEsteTurno = false;
+        base.unidad.haRecibidoRecompensaStayStillEsteTurno = false;
         return true;
     }
 

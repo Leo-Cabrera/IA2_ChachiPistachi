@@ -16,6 +16,8 @@ public class Approach : GAction
         agent.RefreshBeliefs();
         agent.beliefs.RemoveState("turnoIntacto");
         unidad.yaSeHaMovido = true;
+        base.unidad.haElegidoStayStillEsteTurno = false;
+        base.unidad.haRecibidoRecompensaStayStillEsteTurno = false;
         return true;
     }
 

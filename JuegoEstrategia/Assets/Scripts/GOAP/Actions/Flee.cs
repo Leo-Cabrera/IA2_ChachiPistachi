@@ -68,12 +68,6 @@ public class Flee : GAction
         }
         List<HexTile> ruta = agent.rutaCache;
 
-        Debug.Log($"[Flee] destino=({agent.destinoActual.coordenadaX},{agent.destinoActual.coordenadaY}) " +
-          $"actual=({unidad.coordenadaX},{unidad.coordenadaY}) " +
-          $"ruta={(ruta == null ? "null" : ruta.Count.ToString())} " +
-          $"pm={unidad.puntosMovimientoRestantes}");
-
-
         if (ruta == null || ruta.Count <= 1)
         {
             Debug.Log(base.unidad.datosTropa.nombreTropa +
@@ -105,9 +99,7 @@ public class Flee : GAction
             );
         }
 
-        Debug.Log("he huido");
 
-        
 
         finished = true;
     }

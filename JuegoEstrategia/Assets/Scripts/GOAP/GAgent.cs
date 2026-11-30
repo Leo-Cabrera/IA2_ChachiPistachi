@@ -247,6 +247,7 @@ public class GAgent : MonoBehaviour
 
             if (actionQueue != null && actionQueue.Count > 0)
             {
+               
 
                 currentGoal = sg;
                 break;

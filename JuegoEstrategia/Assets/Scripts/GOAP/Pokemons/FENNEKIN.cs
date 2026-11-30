@@ -21,7 +21,7 @@ public class FENNEKIN : GAgent
         goals.Add(conseguirMonedas, 2);
 
         SubGoal proteger = new SubGoal("Proteger", 1, false);
-        goals.Add(proteger, 1);
+        goals.Add(proteger, 8);
 
         //SubGoal curar = new SubGoal("Curar", 1, false);
         //goals.Add(curar, 1);

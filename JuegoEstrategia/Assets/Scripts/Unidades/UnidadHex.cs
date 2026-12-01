@@ -15,6 +15,10 @@ public class UnidadHex : MonoBehaviour
     public int puntosMovimientoMaximos = 0;
     public bool yaSeHaMovido = false;
 
+    [Header("Combate")]
+    public bool yaHaAtacadoEsteTurno = false;
+    public int dañoAtaque = 10;
+
 
     public bool seHaDesplazadoEsteTurno = false;
     public bool haEvolucionado = false;
@@ -34,6 +38,7 @@ public class UnidadHex : MonoBehaviour
         haElegidoStayStillEsteTurno = false;
         haEjecutadoOtraAccionEsteTurno = false;
         haRecibidoRecompensaStayStillEsteTurno = false;
+        yaHaAtacadoEsteTurno = false;
     }
 
     public void RegistrarAccionGOAP(bool esStayStill)

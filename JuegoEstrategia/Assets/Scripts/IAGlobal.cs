@@ -184,4 +184,153 @@ public class IAGlobal : MonoBehaviour
             }
         }
     }
+
+    //vamos a calcular la fuerza del equipo, nos proporcionara informacion que mas adelante usaremos para decidir que hacer
+    private float FuerzaEquipo(List<UnidadHex> tropas)
+    {
+        float fuerza = 0f;  //inicialmente su fuerza es 0, ya la iremos calculando
+
+        foreach (UnidadHex unidad in tropas)  //por cada unidad en mis tropas
+        {
+            if (unidad == null || unidad.datosTropa == null)  //si no hay unidad o no tiene datos
+            {
+                continue;  //pasamos a la siguiente
+            }
+
+            //obtenemos la salud de la unidad en la que estamos
+            SaludPersonaje salud = unidad.GetComponent<SaludPersonaje>();
+
+            if (salud == null || salud.vidaMaxima <= 0)  //si no tiene salud 
+            {
+                continue;  //pasamos a la siguiente tropa
+            }
+
+            //lo usamos para conocer la proporcion de vida que le queda, si tiene 70 de 100 entonces aportara
+            //un 0.7 de fuerza. Lo de Clamp es para que siempre este entre 0 y 1
+            float vida = Mathf.Clamp01((float)salud.vidaActual / salud.vidaMaxima);
+
+            //esto nos sirve para que las tropas evolucionadas tengan mayor nivel estrategico
+            //empezamos en 1f porque asi las tropas sin evolucionar aportan tambien fuerza aunque sea menor 
+            float nivel = 1f + (unidad.datosTropa.nivel * 0.5f);
+
+            //multiplicamos la proporción de vida por el multiplicador de evolución
+            fuerza += vida * nivel;
+        }
+
+        //sera la fuerza total que se haya sumado del equipo equipo que le pasemos (porque mirara tambien el del jugador)
+        return fuerza;  
+    }
+
+    private int TropasCerca()
+    {
+        int cantidad = 0;  //cuantas tropas de la IA tienen al menos un enemigo cerca
+
+        //recorremos las tropas de la IA y asi miramos las situaciones individuales de cada una
+        foreach (UnidadHex unidad in control.tropasEnemigas)
+        {
+            if (unidad == null)  //como siempre para evitar errores si no hay un unidad
+                continue;  //pasamos a la siguiente
+
+            //obtenemos el hexagono/casilla de la tropa que estamos mirando 
+            HexTile casilla = control.grid.ObtenerCasilla(unidad.coordenadaX, unidad.coordenadaY);
+
+            if (casilla == null)  
+                continue;
+
+            //por cada tropa de la ia, ahora vamos a recorrer cada tropa del jugador (asi vemos si estan o no cerca)
+            foreach (UnidadHex jugador in control.tropasJugador)
+            {
+                if (jugador == null)
+                    continue;
+
+                //guardamos a cuantos hexagonos de distancia se encuentra una tropa del jugador de la de la ia
+                int distancia = control.evaluador.DistanciaHex(casilla, jugador);
+
+                //si encontramos una tropa del jugador a dos hexagonos o menos de distancia de la tropa de la ia que miramos
+                if (distancia <= 2) 
+                {
+                    cantidad++;  //pues sumamos cantidad porque esta tropa de la ia tiene al menos un adversario cerca
+                    break;  //salimos del foreach. No miramos cuantos enemigos tiene cerca la tropa de ia (eso sera mas adelante) sino cuantas de la ia estan amenzadas
+                }
+            }
+        }
+
+        return cantidad;  //devolvemos cuantas tropas del equipo IA tienen adversarios cerca
+    }
+
+    public void ElegirEstado()
+    {
+        //calculamos la fuerza de ambos equipos
+        float fuerzaIA = FuerzaEquipo(control.tropasEnemigas);
+        float fuerzaJugador = FuerzaEquipo(control.tropasJugador);
+
+        int cerca = TropasCerca();  //guardamos cuantas tropas de la Ia tiene un adversario cerca
+
+        if (cerca == 0)  //si no tiene ninguna tropa enemiga cerca
+        {
+            estado = Estado.Economia;  //nos vamos a centrar en la economia para mejorar nuestras tropas
+        }
+
+        //ponemos el 0.85 que representa el 85% de la fuerza del jugador, entonces is la IA tiene una fuerza
+        //menos al 85% consideramos que existe una desventaja importante entre un equipo y otro
+        else if (fuerzaIA < fuerzaJugador * 0.85f)
+        {
+            estado = Estado.Defensa;  //por ello decidimos estar en estado Defensa, no nos rentara atacar
+        }
+
+        //si la fuerza es mayor al 115% de la fuerza del jugador, tenemos una ventaja considerable
+        else if (fuerzaIA > fuerzaJugador * 1.15f)
+        {
+            estado = Estado.Ataque;  //entrariamos en el estado de ataque
+        }
+
+        //las fuerzas que tiene son iguales o no entran en el umbral asi que no hace falta atacar o defender
+        else
+        {
+            estado = Estado.Economia;  //entramos en economia para centrarnos en mejorar las tropas
+        }
+
+        Debug.Log("Estado IA: " + estado + " | Fuerza IA: " + fuerzaIA +
+                  " | Fuerza jugador: " + fuerzaJugador + " | Tropas cerca: " + cerca);
+    }
+
+    //necesitamos este metodo para conectar nuestra fsm global con el goap de cada tropa, usaremos prioridades dinamicas
+    //cada tropa tiene una una prioridad fija, pero queremos que se adapte segun como vaya la partida teniendo en cuenta tambien sus preferencias
+    //llamaremos a este metodo desde gagent, recibimos que quiere hacer la tropa y su prioridad original de hacer eso
+    public int Prioridad(string objetivo, int prioridadBase)
+    {
+        //vamos a consultar el estado actual de la ia global
+        switch (estado)
+        {
+            case Estado.Economia:  //si estamos en el estado de economia
+
+                if (objetivo == "ConseguirMonedas") //si el GOAP comprueba este objetivo de la tropa
+                    return prioridadBase + 6;  //le sumamos prioridad porque queremos darle importancia a esto
+
+                break;  //salimos del switch porque ya se ha cumplido el caso
+
+            case Estado.Ataque:  //si estamos en el estado de ataque
+
+                if (objetivo == "Atacar") //comprobamos este objetivo
+                    return prioridadBase + 6;  //le damos importancia a atacar, el goap sera quien se encargue de elaborar un plan de atque
+
+                break;  //salimos del switch
+
+            case Estado.Defensa:  //como en este estado estamos en una situacion desfavorable
+
+                if (objetivo == "Huir" || 
+                    objetivo == "Curarse" ||
+                    objetivo == "Curar" ||
+                    objetivo == "Proteger")
+                {
+                    return prioridadBase + 6; //aumentamos la prioridad de varios objetivos, que son los que ayudan a preservar el equipo
+                }
+
+                break;
+        }
+
+        //si el objetivo no esta favorecido por el estado actual devolvemos la prioridad original. O sea si evaluamos huir
+        //en estado de economia por ejemplo, pues dejamos la prioridad de huir como estaba porque no vamos a entrar en ningun caso 
+        return prioridadBase;  
+    }
 }

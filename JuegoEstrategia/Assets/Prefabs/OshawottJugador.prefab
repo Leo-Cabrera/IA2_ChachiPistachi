@@ -15,6 +15,7 @@ GameObject:
   - component: {fileID: -3464434637585970585}
   - component: {fileID: 3976113992030760188}
   - component: {fileID: 5516728432532796018}
+  - component: {fileID: 464516998741703445}
   m_Layer: 0
   m_Name: OshawottJugador
   m_TagString: Untagged
@@ -55,12 +56,15 @@ MonoBehaviour:
   puntosMovimientoRestantes: 3
   puntosMovimientoMaximos: 3
   yaSeHaMovido: 0
+  yaHaAtacadoEsteTurno: 0
+  "da\xF1oAtaque": 10
   seHaDesplazadoEsteTurno: 0
   haEvolucionado: 0
   haElegidoStayStillEsteTurno: 0
   haEjecutadoOtraAccionEsteTurno: 0
   haRecibidoRecompensaStayStillEsteTurno: 0
   datosTropa: {fileID: 3976113992030760188}
+  saludPersonaje: {fileID: 0}
 --- !u!212 &2525263202369781917
 SpriteRenderer:
   serializedVersion: 2
@@ -87,7 +91,7 @@ SpriteRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: a97c105638bdf8b4a8650670310a4cd3, type: 2}
+  - {fileID: 2100000, guid: 91fc0debd1467d14bb911e6ceb645402, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -201,3 +205,15 @@ MonoBehaviour:
   vidaInicial: 50
   vidaMaxima: 100
   vidaActual: 50
+--- !u!114 &464516998741703445
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7207040105007839085}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4c1601079e4daa641b3e708f22836ccb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GlowUnidad

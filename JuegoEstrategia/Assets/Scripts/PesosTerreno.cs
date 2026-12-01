@@ -61,6 +61,13 @@ public class PesosTerreno : MonoBehaviour
         int afinidad = ObtenerAfinidad(tropa, terreno);
 
         if (afinidad == 0) return 0;
+
+        if (tropa.tipoTropa == TipoTropa.Oshawott)
+        {
+            if (terreno == TipoTerreno.Agua) return 2;
+            return 2;
+        }
+
         if (afinidad == 2) return 1;
 
         return 2;
@@ -75,13 +82,13 @@ public class PesosTerreno : MonoBehaviour
         switch (tropa.tipoTropa)
         {
             case TipoTropa.Happiny:
-                return 2 + tropa.nivel;
+                return 2 * (tropa.nivel + 1);
 
             case TipoTropa.Timbur:
                 return 2 + (tropa.nivel / 2);
 
             case TipoTropa.Oshawott:
-                return 2 + tropa.nivel;
+                return 2 * (tropa.nivel + 1);
 
             case TipoTropa.Fennekin:
                 return 2 + tropa.nivel;
@@ -91,5 +98,32 @@ public class PesosTerreno : MonoBehaviour
         }
 
         return 2;
+    }
+
+    public int ObtenerLimiteTerreno(DatosTropa tropa, TipoTerreno terreno)
+    {
+        if (tropa == null) return 0;
+
+        int nivel = tropa.nivel;
+
+        switch (tropa.tipoTropa)
+        {
+            case TipoTropa.Oshawott:
+                if (terreno == TipoTerreno.Planta) return 0;
+                if (terreno == TipoTerreno.Agua) return nivel + 2;
+                return nivel + 1;
+
+            case TipoTropa.Fennekin:
+                if (terreno == TipoTerreno.Agua) return 0;
+                if (terreno == TipoTerreno.Fuego) return nivel + 2;
+                return nivel + 1;
+
+            case TipoTropa.Turtwig:
+                if (terreno == TipoTerreno.Fuego) return 0;
+                if (terreno == TipoTerreno.Planta) return nivel + 2;
+                return nivel + 1;
+        }
+
+        return ObtenerPresupuesto(tropa);
     }
 }

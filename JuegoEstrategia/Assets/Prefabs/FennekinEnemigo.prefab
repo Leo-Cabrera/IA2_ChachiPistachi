@@ -10,15 +10,13 @@ GameObject:
   m_Component:
   - component: {fileID: 1116170461080953915}
   - component: {fileID: 8826220241584240971}
-  - component: {fileID: 4298724733331412212}
-  - component: {fileID: 1641447155283797943}
   - component: {fileID: 5522661170494096546}
   - component: {fileID: 1193362906426993030}
   - component: {fileID: 8252373339631487730}
+  - component: {fileID: 4298724733331412212}
   - component: {fileID: 5561800943413070640}
   - component: {fileID: 3475972982757749690}
   - component: {fileID: 8549097182479234058}
-  - component: {fileID: 5360600710368963885}
   - component: {fileID: 3778943304033310939}
   - component: {fileID: 3125106428952465553}
   - component: {fileID: 2785033800390061884}
@@ -26,9 +24,7 @@ GameObject:
   - component: {fileID: 8850206897615244329}
   - component: {fileID: 4875159542994113318}
   - component: {fileID: 5185087146093662951}
-  - component: {fileID: 1193092888301019173}
-  - component: {fileID: 3849487793260904517}
-  - component: {fileID: 4706851513885467524}
+  - component: {fileID: -5861866787329662443}
   m_Layer: 0
   m_Name: FennekinEnemigo
   m_TagString: Untagged
@@ -65,14 +61,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::FENNEKIN
   actions:
   - {fileID: 4298724733331412212}
-  - {fileID: 1641447155283797943}
   - {fileID: 5522661170494096546}
   - {fileID: 1193362906426993030}
+  - {fileID: 8252373339631487730}
   - {fileID: 5561800943413070640}
   - {fileID: 3475972982757749690}
   - {fileID: 8549097182479234058}
-  - {fileID: 8252373339631487730}
-  - {fileID: 5360600710368963885}
   currentAction: {fileID: 0}
   lastAction: {fileID: 0}
   unidad: {fileID: 0}
@@ -82,61 +76,6 @@ MonoBehaviour:
   destinoActual: {fileID: 0}
   objetivoUnidad: {fileID: 0}
   control: {fileID: 0}
-  objetivoAsignadoPorIAGlobal: 0
---- !u!114 &4298724733331412212
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3899122756539482887}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fac522b0cee68604ab6f37aa5d37e39f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Attack
-  actionName: Attack
-  cost: 1
-  duration: 0
-  preConditions:
-  - key: EnemigoAlLado
-    value: 1
-  afterEffects:
-  - key: Atacar
-    value: 1
-  - key: TurnoIntacto
-    value: 0
-  running: 0
-  finished: 0
-  unidad: {fileID: 0}
-  agent: {fileID: 0}
---- !u!114 &1641447155283797943
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3899122756539482887}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: a279cc1668000fd42a40903379729026, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Advance
-  actionName: Advance
-  cost: 1
-  duration: 0
-  preConditions: []
-  afterEffects:
-  - key: EnemigoAlLado
-    value: 1
-  - key: TurnoIntacto
-    value: 0
-  - key: ConseguirMonedas
-    value: 1
-  running: 0
-  finished: 0
-  unidad: {fileID: 0}
-  agent: {fileID: 0}
 --- !u!114 &5522661170494096546
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -156,8 +95,6 @@ MonoBehaviour:
   afterEffects:
   - key: turnoIntacto
     value: 0
-  - key: EnemigoAlLado
-    value: 1
   running: 0
   finished: 0
   unidad: {fileID: 0}
@@ -200,7 +137,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StayStill
   actionName: StayStill
-  cost: 1
+  cost: 0.5
   duration: 0
   preConditions:
   - key: turnoIntacto
@@ -209,6 +146,33 @@ MonoBehaviour:
   - key: ConseguirMonedas
     value: 1
   - key: turnoIntacto
+    value: 0
+  running: 0
+  finished: 0
+  unidad: {fileID: 0}
+  agent: {fileID: 0}
+--- !u!114 &4298724733331412212
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3899122756539482887}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fac522b0cee68604ab6f37aa5d37e39f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Attack
+  actionName: Attack
+  cost: 1
+  duration: 0
+  preConditions:
+  - key: EnemigoAlLado
+    value: 1
+  afterEffects:
+  - key: Atacar
+    value: 1
+  - key: TurnoIntacto
     value: 0
   running: 0
   finished: 0
@@ -226,10 +190,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1bd7dc1f463bb764995b538f5a007dce, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Protect
-  actionName: Proteger
+  actionName: Protect
   cost: 1
   duration: 0
-  preConditions: []
+  preConditions:
+  - key: AliadoAlLado
+    value: 1
   afterEffects:
   - key: Protect
     value: 1
@@ -277,37 +243,14 @@ MonoBehaviour:
   actionName: SearchHeal
   cost: 1
   duration: 0
-  preConditions: []
+  preConditions:
+  - key: SanadorAlLado
+    value: 1
   afterEffects:
   - key: TurnoIntacto
     value: 0
   - key: Curarse
     value: 1
-  running: 0
-  finished: 0
-  unidad: {fileID: 0}
-  agent: {fileID: 0}
---- !u!114 &5360600710368963885
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3899122756539482887}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 17584ff5988770749a2d787ac8eb6ed7, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Patrullar
-  actionName: Patrullar
-  cost: 1
-  duration: 0
-  preConditions: []
-  afterEffects:
-  - key: Patrullar
-    value: 1
-  - key: TurnoIntacto
-    value: 0
   running: 0
   finished: 0
   unidad: {fileID: 0}
@@ -330,12 +273,14 @@ MonoBehaviour:
   puntosMovimientoRestantes: 1
   puntosMovimientoMaximos: 1
   yaSeHaMovido: 0
+  yaHaAtacadoEsteTurno: 0
+  "da\xF1oAtaque": 10
   seHaDesplazadoEsteTurno: 0
   haEvolucionado: 0
   haElegidoStayStillEsteTurno: 0
   haEjecutadoOtraAccionEsteTurno: 0
   haRecibidoRecompensaStayStillEsteTurno: 0
-  datosTropa: {fileID: 1193092888301019173}
+  datosTropa: {fileID: 9068554545330127156}
   saludPersonaje: {fileID: 0}
 --- !u!212 &3125106428952465553
 SpriteRenderer:
@@ -489,58 +434,7 @@ MonoBehaviour:
   vidaInicial: 50
   vidaMaxima: 100
   vidaActual: 50
---- !u!114 &1193092888301019173
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3899122756539482887}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 3fbe84960fecfc24580a0286ae219c06, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::DatosTropa
-  nombreTropa: Fennekin
-  tipoTropa: 3
-  nivel: 0
---- !u!58 &3849487793260904517
-CircleCollider2D:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3899122756539482887}
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Density: 1
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_ForceSendLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  m_ForceReceiveLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  m_ContactCaptureLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  m_CallbackLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  m_IsTrigger: 0
-  m_UsedByEffector: 0
-  m_CompositeOperation: 0
-  m_CompositeOrder: 0
-  m_Offset: {x: 0, y: 0}
-  m_Radius: 0.6
---- !u!114 &4706851513885467524
+--- !u!114 &-5861866787329662443
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}

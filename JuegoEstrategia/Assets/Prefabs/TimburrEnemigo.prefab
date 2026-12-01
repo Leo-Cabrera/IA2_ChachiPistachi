@@ -10,19 +10,20 @@ GameObject:
   m_Component:
   - component: {fileID: 1116170461080953915}
   - component: {fileID: 7857491812025521536}
-  - component: {fileID: 3158072313862130989}
-  - component: {fileID: 2175468842791425259}
   - component: {fileID: 1465860183033559550}
+  - component: {fileID: -8256907226628907808}
+  - component: {fileID: 3158072313862130989}
   - component: {fileID: 527345844659307096}
-  - component: {fileID: 5551202278556473730}
+  - component: {fileID: 2175468842791425259}
   - component: {fileID: 665595033436999756}
+  - component: {fileID: 5551202278556473730}
   - component: {fileID: 2064745009210752843}
+  - component: {fileID: 2321839314671920321}
   - component: {fileID: 3778943304033310939}
   - component: {fileID: 3125106428952465553}
   - component: {fileID: 2785033800390061884}
   - component: {fileID: 1816948674055733895}
   - component: {fileID: 4610014474065046479}
-  - component: {fileID: 2321839314671920321}
   m_Layer: 0
   m_Name: TimburrEnemigo
   m_TagString: Untagged
@@ -58,13 +59,15 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TIMBURR
   actions:
-  - {fileID: 3158072313862130989}
-  - {fileID: 2175468842791425259}
   - {fileID: 1465860183033559550}
+  - {fileID: -8256907226628907808}
+  - {fileID: 3158072313862130989}
   - {fileID: 527345844659307096}
-  - {fileID: 5551202278556473730}
   - {fileID: 665595033436999756}
+  - {fileID: 5551202278556473730}
   - {fileID: 2064745009210752843}
+  - {fileID: 2175468842791425259}
+  - {fileID: 2321839314671920321}
   currentAction: {fileID: 0}
   lastAction: {fileID: 0}
   unidad: {fileID: 0}
@@ -74,6 +77,61 @@ MonoBehaviour:
   destinoActual: {fileID: 0}
   objetivoUnidad: {fileID: 0}
   control: {fileID: 0}
+  objetivoAsignadoPorIAGlobal: 0
+--- !u!114 &1465860183033559550
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3899122756539482887}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fac522b0cee68604ab6f37aa5d37e39f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Attack
+  actionName: Attack
+  cost: 1
+  duration: 0
+  preConditions:
+  - key: EnemigoAlLado
+    value: 1
+  afterEffects:
+  - key: Atacar
+    value: 1
+  - key: TurnoIntacto
+    value: 0
+  running: 0
+  finished: 0
+  unidad: {fileID: 0}
+  agent: {fileID: 0}
+--- !u!114 &-8256907226628907808
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3899122756539482887}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a279cc1668000fd42a40903379729026, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Advance
+  actionName: Advance
+  cost: 1
+  duration: 0
+  preConditions: []
+  afterEffects:
+  - key: EnemigoAlLado
+    value: 1
+  - key: TurnoIntacto
+    value: 0
+  - key: ConseguirMonedas
+    value: 1
+  running: 0
+  finished: 0
+  unidad: {fileID: 0}
+  agent: {fileID: 0}
 --- !u!114 &3158072313862130989
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -91,6 +149,33 @@ MonoBehaviour:
   duration: 0
   preConditions: []
   afterEffects:
+  - key: turnoIntacto
+    value: 0
+  - key: EnemigoAlLado
+    value: 1
+  running: 0
+  finished: 0
+  unidad: {fileID: 0}
+  agent: {fileID: 0}
+--- !u!114 &527345844659307096
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3899122756539482887}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e60857a0cc78a4941ab361e2efa8457e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Farming
+  actionName: Farming
+  cost: 1
+  duration: 0
+  preConditions: []
+  afterEffects:
+  - key: ConseguirMonedas
+    value: 1
   - key: turnoIntacto
     value: 0
   running: 0
@@ -124,7 +209,7 @@ MonoBehaviour:
   finished: 0
   unidad: {fileID: 0}
   agent: {fileID: 0}
---- !u!114 &1465860183033559550
+--- !u!114 &665595033436999756
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -133,45 +218,16 @@ MonoBehaviour:
   m_GameObject: {fileID: 3899122756539482887}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fac522b0cee68604ab6f37aa5d37e39f, type: 3}
+  m_Script: {fileID: 11500000, guid: 1bd7dc1f463bb764995b538f5a007dce, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Attack
-  actionName: Attack
-  cost: 1
-  duration: 0
-  preConditions:
-  - key: EnemigoAlLado
-    value: 1
-  afterEffects:
-  - key: Atacar
-    value: 1
-  - key: TurnoIntacto
-    value: 0
-  running: 0
-  finished: 0
-  unidad: {fileID: 0}
-  agent: {fileID: 0}
---- !u!114 &527345844659307096
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3899122756539482887}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e60857a0cc78a4941ab361e2efa8457e, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Farming
-  actionName: Farming
+  m_EditorClassIdentifier: Assembly-CSharp::Protect
+  actionName: Proteger
   cost: 1
   duration: 0
   preConditions: []
   afterEffects:
-  - key: ConseguirMonedas
+  - key: Protect
     value: 1
-  - key: turnoIntacto
-    value: 0
   running: 0
   finished: 0
   unidad: {fileID: 0}
@@ -201,31 +257,6 @@ MonoBehaviour:
   finished: 0
   unidad: {fileID: 0}
   agent: {fileID: 0}
---- !u!114 &665595033436999756
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3899122756539482887}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 1bd7dc1f463bb764995b538f5a007dce, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Protect
-  actionName: Protect
-  cost: 1
-  duration: 0
-  preConditions:
-  - key: AliadoAlLado
-    value: 1
-  afterEffects:
-  - key: Protect
-    value: 1
-  running: 0
-  finished: 0
-  unidad: {fileID: 0}
-  agent: {fileID: 0}
 --- !u!114 &2064745009210752843
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -241,14 +272,37 @@ MonoBehaviour:
   actionName: SearchHeal
   cost: 1
   duration: 0
-  preConditions:
-  - key: SanadorAlLado
-    value: 1
+  preConditions: []
   afterEffects:
   - key: TurnoIntacto
     value: 0
   - key: Curarse
     value: 1
+  running: 0
+  finished: 0
+  unidad: {fileID: 0}
+  agent: {fileID: 0}
+--- !u!114 &2321839314671920321
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3899122756539482887}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 17584ff5988770749a2d787ac8eb6ed7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Patrullar
+  actionName: Patrullar
+  cost: 1
+  duration: 0
+  preConditions: []
+  afterEffects:
+  - key: Patrullar
+    value: 1
+  - key: TurnoIntacto
+    value: 0
   running: 0
   finished: 0
   unidad: {fileID: 0}
@@ -277,6 +331,7 @@ MonoBehaviour:
   haEjecutadoOtraAccionEsteTurno: 0
   haRecibidoRecompensaStayStillEsteTurno: 0
   datosTropa: {fileID: 1816948674055733895}
+  saludPersonaje: {fileID: 0}
 --- !u!212 &3125106428952465553
 SpriteRenderer:
   serializedVersion: 2
@@ -381,28 +436,3 @@ MonoBehaviour:
   vidaInicial: 50
   vidaMaxima: 100
   vidaActual: 50
---- !u!114 &2321839314671920321
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3899122756539482887}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 17584ff5988770749a2d787ac8eb6ed7, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Patrullar
-  actionName: Action
-  cost: 1
-  duration: 0
-  preConditions:
-  - key: 
-    value: 0
-  afterEffects:
-  - key: 
-    value: 0
-  running: 0
-  finished: 0
-  unidad: {fileID: 0}
-  agent: {fileID: 0}

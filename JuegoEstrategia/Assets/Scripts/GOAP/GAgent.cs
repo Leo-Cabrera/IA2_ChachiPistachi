@@ -213,6 +213,22 @@ public class GAgent : MonoBehaviour
         PlanTurn();
     }
 
+    //necesitamos este metodo aqui para que el goap conozca la posible nueva prioridad del objetivo de la tropa (atacar...)
+    private int ObtenerPrioridad(SubGoal objetivo)
+    {
+        int prioridadBase = goals[objetivo];  //obtenemos la prioridad inicial que tiene la tropa en ese objetivo (atacar->prioridad 5)
+
+        if (control != null && control.ia != null)  //si tenemos accesor a ControlUnidades e IAGlobal
+        {
+            //accedemos a la ia global y llamamos al metodo Prioridad, como tenemos almacenados los objetivos como un subogoal
+            // usamos lo de sgoals.key.first para extraer el nombre del objetivo en el que estemos y que asi sea un string que es lo que pide el metodo de iaglobal
+
+            return control.ia.Prioridad(objetivo.sgoals.Keys.First(), prioridadBase);
+        }
+
+        //si por lo que sea la ia global no esta disponible usamos la prioridad inicial y asi funcionaria sin depender de la fsm
+        return prioridadBase;
+    }
 
     private void PlanTurn()
     {
@@ -226,7 +242,7 @@ public class GAgent : MonoBehaviour
         // Conservamos las prioridades de cada tropa.
         // Solo aleatorizamos los objetivos con igual prioridad.
         List<SubGoal> availableGoals = goals.Keys
-            .OrderByDescending(g => goals[g])
+            .OrderByDescending(g => ObtenerPrioridad(g)) //ahora por cada objetivo se llama a obtener prioridad para consultar la estrategia de la fsm
             .ThenBy(g => Random.value)
             .ToList();
 
@@ -260,6 +276,9 @@ public class GAgent : MonoBehaviour
                
 
                 currentGoal = sg;
+
+                Debug.Log("[IA] " + unidad.datosTropa.nombreTropa + " elige " + nombreObjetivo +  " con prioridad " + ObtenerPrioridad(sg));
+
                 break;
             }
             else

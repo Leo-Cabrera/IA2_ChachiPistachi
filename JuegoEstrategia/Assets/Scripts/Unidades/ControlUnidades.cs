@@ -42,10 +42,13 @@ public class ControlUnidades : MonoBehaviour
     [HideInInspector] public bool unidadesColocadas = false;
     [HideInInspector] public bool turnoEnemigoEnCurso = false;
 
+    public IAGlobal ia;  //referencia a la IA global
+
     [Header("Combate")]
     public GameObject btnAtacar;
 
     private UnidadHex objetivoSeleccionado;
+
 
     private void Awake()
     {
@@ -719,6 +722,11 @@ public class ControlUnidades : MonoBehaviour
         }
 
         esTurnoJugador = false;
+
+        if (ia != null)  //mientras este la referencia asignada 
+        {
+            ia.ElegirEstado(); 
+        }
 
         // NUEVO: limpiamos posibles agentes pendientes de un turno anterior.
         agentesPendientes.Clear();

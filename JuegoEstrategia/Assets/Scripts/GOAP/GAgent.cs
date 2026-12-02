@@ -47,6 +47,7 @@ public class GAgent : MonoBehaviour
     [HideInInspector] public HexTile destinoActual;
     [HideInInspector] public UnidadHex objetivoUnidad;
     [HideInInspector] public ControlUnidades control;
+    [HideInInspector] public Blackboard blackBoard;
 
     [HideInInspector] public bool objetivoAsignadoPorIAGlobal;
 
@@ -55,6 +56,7 @@ public class GAgent : MonoBehaviour
     {
         control = ControlUnidades.instance;
         unidad = GetComponent<UnidadHex>();
+        blackBoard = Blackboard.Instancia;
 
         GAction[] acts = GetComponents<GAction>();
 
@@ -300,7 +302,8 @@ public class GAgent : MonoBehaviour
             return;
 
         turnFinished = true;
-
+        blackBoard.LiberarObjetivo(unidad);
+        blackBoard.MarcarTurnoTerminado(unidad);
         CancelInvoke();
 
         OnTurnFinished?.Invoke(this);
@@ -328,45 +331,69 @@ public class GAgent : MonoBehaviour
         {
             beliefs.RemoveState("preparadoAtacar");
         }
+
+        beliefs.RemoveState("enemigoConocido");
+        beliefs.RemoveState("enemigoVisible");
+
+
+
+        if (blackBoard == null || blackBoard.EnemigosConocidos() == null)
+            return;
+
+        foreach (var e in blackBoard.EnemigosConocidos())
+        {
+            if (e.unidad == null) continue;
+
+            beliefs.SetState("enemigoConocido", 1);
+            if (e.visibleAhora) beliefs.SetState("enemigoVisible", 1);
+            break;
+        }
     }
 
     private bool EnemigoAlLado()
     {
-        if (control == null ||
-            control.grid == null ||
-            control.evaluador == null)
-        {
-            return false;
-        }
+        if (blackBoard == null || objetivoUnidad == null) return false;
 
-        HexTile casillaActual = control.grid.ObtenerCasilla(
-            unidad.coordenadaX,
-            unidad.coordenadaY
-        );
+        var e = blackBoard.Obtener(objetivoUnidad);
+        if (e == null || !e.visibleAhora) return false;
 
-        if (casillaActual == null)
-            return false;
+        HexTile mia = control.grid.ObtenerCasilla(unidad.coordenadaX, unidad.coordenadaY);
+        return  control.evaluador.DistanciaHex(mia, objetivoUnidad) == 1;
+        //if (control == null ||
+        //    control.grid == null ||
+        //    control.evaluador == null)
+        //{
+        //    return false;
+        //}
 
-        foreach (UnidadHex jugador in control.tropasJugador)
-        {
-            if (jugador == null)
-                continue;
+        //HexTile casillaActual = control.grid.ObtenerCasilla(
+        //    unidad.coordenadaX,
+        //    unidad.coordenadaY
+        //);
 
-            int distancia = control.evaluador.DistanciaHex(
-                casillaActual,
-                jugador
-            );
+        //if (casillaActual == null)
+        //    return false;
 
-            if (distancia == 1)
-            {
-                objetivoUnidad = jugador;
-                destinoActual = null;
-                return true;
+        //foreach (UnidadHex jugador in control.tropasJugador)
+        //{
+        //    if (jugador == null)
+        //        continue;
 
-            }
-        }
+        //    int distancia = control.evaluador.DistanciaHex(
+        //        casillaActual,
+        //        jugador
+        //    );
 
-        return false;
+        //    if (distancia == 1)
+        //    {
+        //        objetivoUnidad = jugador;
+        //        destinoActual = null;
+        //        return true;
+
+        //    }
+        //}
+
+        //return false;
     }
     private bool AliadoAlLado()
     {
@@ -413,25 +440,69 @@ public class GAgent : MonoBehaviour
         string clave = sg.sgoals.Keys.First();
         rutaCacheValida = false;
 
+        List <HexTile> posiblesObjetivos = new List<HexTile>();
+
+
         switch (clave)
         {
             case "Atacar":
+                //codigo viejo
                 objetivoUnidad = control.evaluador.ObtenerUnidadObjetivo(this.unidad);
-                destinoActual = null; 
+                destinoActual = null;
+                //fin codigo viejo
+
+                //posiblesObjetivos = control.evaluador.ObtenerEnemigosCercanos(this.unidad);
+                //foreach (HexTile objetivo in posiblesObjetivos)
+                //{
+                //    if (blackBoard.ReclamarObjetivo(this.unidad, objetivo))
+                //    {
+                //        objetivoUnidad = objetivo;
+                //        destinoActual = null;
+                //        return true;
+                //    }
+                //}
                 return objetivoUnidad != null;
 
             case "Curarse":
                 destinoActual = control.evaluador.BuscarCuraCercana(this.unidad);
+                objetivoUnidad = null;
+                if (!blackBoard.ReclamarObjetivoCuracion(this.unidad, this.unidad)) return false;
+                //esto hay que revisarlo porque estaría bien que su objetivo si van a curarlo
+                //sea la unidad de cura o que se quede quieto
                 return destinoActual != null;
 
             case "ConseguirMonedas":
                 destinoActual = control.evaluador.ObtenerMonedaObjetivo(this.unidad);
                 objetivoUnidad = null;
+                //fin codigo viejo
+
+                //posiblesObjetivos = control.evaluador.ReclamarMoneda(this.unidad);
+                //foreach (HexTile objetivo in posiblesObjetivos)
+                //{
+                //    if (blackBoard.ReclamarObjetivoCuracion(this.unidad, objetivo))
+                //    {
+                //        objetivoUnidad = null;
+                //        destinoActual = objetivo;
+                //        return true;
+                //    }
+                //}
                 return destinoActual != null;
 
             case "Proteger":
                 objetivoUnidad = control.evaluador.AliadoHeridoMasCercano(this.unidad);
                 destinoActual = null;
+                //fin codigo viejo
+
+                //posiblesObjetivos = control.evaluador.AliadoHeridoMasCercano(this.unidad);
+                //foreach (HexTile objetivo in posiblesObjetivos)
+                //{
+                //    if (blackBoard.ReclamarObjetivoProteccion(this.unidad, objetivo))
+                //    {
+                //        objetivoUnidad = objetivo;
+                //        destinoActual = null;
+                //        return true;
+                //    }
+                //}
                 return objetivoUnidad != null;
 
             case "Huir":
@@ -443,6 +514,18 @@ public class GAgent : MonoBehaviour
             case "Curar":
                 objetivoUnidad = control.evaluador.AliadoHeridoMasCercano(this.unidad);
                 destinoActual = null;
+                //fin codigo viejo
+
+                //posiblesObjetivos = control.evaluador.BuscarCuraCercana(this.unidad);
+                //foreach (HexTile objetivo in posiblesObjetivos)
+                //{
+                //    if (blackBoard.ReclamarObjetivoCuracion(this.unidad, objetivo))
+                //    {
+                //        objetivoUnidad = objetivo;
+                //        destinoActual = null;
+                //        return true;
+                //    }
+                //}
                 return objetivoUnidad != null;
 
             case "Patrullar":

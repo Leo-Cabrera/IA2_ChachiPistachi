@@ -17,6 +17,14 @@ public class EvaluadorTactico : MonoBehaviour
     [Header("Debug")]
     public bool debugCostes = false;
 
+    private Blackboard blackBoard;
+
+    private void Awake()
+    {
+        blackBoard = Blackboard.Instancia;
+    }
+
+
 
     // =========================================================
     // APROXIMACIÓN A ENEMIGOS
@@ -186,15 +194,16 @@ public class EvaluadorTactico : MonoBehaviour
 
     public UnidadHex ObtenerUnidadObjetivo(UnidadHex enemigo)
     {
+        List<UnidadHex> objetivos = blackBoard.UnidadesConocidas();
+
         if (enemigo == null ||
             ControlUnidades.instance == null ||
-            ControlUnidades.instance.tropasJugador == null)
+            objetivos == null)
         {
             return null;
         }
 
-        List<UnidadHex> objetivos =
-            ControlUnidades.instance.tropasJugador;
+        
 
         UnidadHex mejorObjetivo = null;
         float menorCoste = float.MaxValue;

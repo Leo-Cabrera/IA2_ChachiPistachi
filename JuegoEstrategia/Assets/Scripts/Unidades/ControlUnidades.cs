@@ -49,6 +49,8 @@ public class ControlUnidades : MonoBehaviour
 
     private UnidadHex objetivoSeleccionado;
 
+    [HideInInspector] public int turnoActual = 0;
+
 
     private void Awake()
     {
@@ -692,8 +694,21 @@ public class ControlUnidades : MonoBehaviour
     {
         if (turnoEnemigoEnCurso)
             return;
-
+        turnoActual++;
         OcultarBotonAtacar();
+
+        //refrescar blackboard
+        Blackboard.Instancia.LimpiarTurno();
+        Blackboard.Instancia.TodosTerminaron(tropasEnemigas);
+        Blackboard.Instancia.ActualizarPercepcion(
+            tropasEnemigas,
+            tropasJugador,
+            grid,
+            evaluador,
+            turnoActual
+        );
+        //
+
 
         unidadSeleccionada = false;
 

@@ -330,7 +330,7 @@ public class IAGlobal : MonoBehaviour
         }
 
         //si el objetivo no esta favorecido por el estado actual devolvemos la prioridad original. O sea si evaluamos huir
-        //en estado de economia por ejemplo, pues dejamos la prioridad de huir como estaba porque no vamos a entrar en ningun caso 
+        //en estado de economia por ejemplo, pues dejamos la prioridad de huir como estaba porque no vamos a entrar en ningun caso ¡
         return prioridadBase;  
     }
 }

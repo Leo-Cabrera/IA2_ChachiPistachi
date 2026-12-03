@@ -76,6 +76,8 @@ MonoBehaviour:
   destinoActual: {fileID: 0}
   objetivoUnidad: {fileID: 0}
   control: {fileID: 0}
+  blackBoard: {fileID: 0}
+  objetivoAsignadoPorIAGlobal: 0
 --- !u!114 &5522661170494096546
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -281,7 +283,7 @@ MonoBehaviour:
   haEjecutadoOtraAccionEsteTurno: 0
   haRecibidoRecompensaStayStillEsteTurno: 0
   datosTropa: {fileID: 9068554545330127156}
-  saludPersonaje: {fileID: 0}
+  saludPersonaje: {fileID: 5185087146093662951}
 --- !u!212 &3125106428952465553
 SpriteRenderer:
   serializedVersion: 2

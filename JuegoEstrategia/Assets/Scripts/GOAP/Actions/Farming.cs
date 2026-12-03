@@ -41,7 +41,7 @@ public class Farming : GAction
     }
 
 
-    public override float GetCost()
+    /*public override float GetCost()
     {
         if (agent.destinoActual == null) return float.MaxValue;
         if (agent.destinoActual.monedaEnCasilla == null) return float.MaxValue;
@@ -63,6 +63,29 @@ public class Farming : GAction
 
         int turnos = Mathf.CeilToInt(costeTotal / (float)unidad.puntosMovimientoMaximos);
         return 10f - valorMoneda + turnos * quieto;
+    }*/
+
+    public override float GetCost()
+    {
+        //si falta destino o moneda
+        if (agent.destinoActual == null || agent.destinoActual.monedaEnCasilla == null)
+        {
+            return float.MaxValue;  //le da al plan un coste muy alto para que no se ejecute
+        }
+
+        EvaluadorTactico evaluador = agent.control.evaluador;
+        List<HexTile> ruta = evaluador.RutaHaciaTile(unidad, agent.destinoActual);
+        Moneda moneda = agent.destinoActual.monedaEnCasilla.GetComponent<Moneda>();
+        int ventaja = evaluador.VentajaRutaMoneda(unidad, ruta, moneda);
+
+        //si ocurre, damos a Farming un coste muy alto para que cuando StayStill este disponible, gane la comparacion
+        if (ventaja <= 0)
+            return float.MaxValue;
+
+        int quieto = Mathf.Clamp(unidad.datosTropa.nivel, 0, 2) + 1;
+        
+        //usamos el coste de quedanors quietos y lo reducimos segun la ventaja de recoger la moneda
+        return (10f - quieto) - ventaja;  
     }
 
 

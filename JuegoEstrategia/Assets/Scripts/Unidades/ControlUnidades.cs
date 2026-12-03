@@ -85,7 +85,7 @@ public class ControlUnidades : MonoBehaviour
         if (movimientoEnCurso)
             return;
 
-        if (!esTurnoJugador)
+        if (!GameManager.instance.TurnoJugador())
             return;
 
         if (Mouse.current == null ||
@@ -209,7 +209,7 @@ public class ControlUnidades : MonoBehaviour
         }
 
         // Si hemos pulsado una casilla alcanzable, movemos la unidad.
-        if (unidadSeleccionada && unidadActual != null)
+        if (unidadSeleccionada && unidadActual != null && !unidadActual.yaHaAtacadoEsteTurno)
         {
             foreach (Collider2D impacto in impactos)
             {
@@ -666,6 +666,11 @@ public class ControlUnidades : MonoBehaviour
                 gestorMonedas.RecogerMoneda(casilla, unidad);
         }
 
+        if (GestorRefugios.Instancia != null)
+        {
+            GestorRefugios.Instancia.ComprobarLlegada(unidad, destino);
+        }
+
         unidad.seHaDesplazadoEsteTurno = true;
         unidad.puntosMovimientoRestantes = 0;
 
@@ -1021,6 +1026,13 @@ public class ControlUnidades : MonoBehaviour
             ?.SetGlow(false);
 
         OcultarBotonAtacar();
+
+        unidadActual.yaSeHaMovido = true;
+        unidadActual.puntosMovimientoRestantes = 0;
+        unidadSeleccionada = false;
+        LimpiarPuntosMovimiento();
+        ActualizarColorUnidad(unidadActual);
+        ActualizarTextoPuntos();
 
         if (ControladorVida.Instancia != null)
             ControladorVida.Instancia.DeseleccionarPersonaje();

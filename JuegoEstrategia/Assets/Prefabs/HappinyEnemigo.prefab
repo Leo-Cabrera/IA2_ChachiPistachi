@@ -75,6 +75,7 @@ MonoBehaviour:
   destinoActual: {fileID: 0}
   objetivoUnidad: {fileID: 0}
   control: {fileID: 0}
+  blackBoard: {fileID: 0}
   objetivoAsignadoPorIAGlobal: 0
 --- !u!114 &5465558580969351814
 MonoBehaviour:
@@ -126,8 +127,6 @@ MonoBehaviour:
     value: 1
   - key: TurnoIntacto
     value: 0
-  - key: ConseguirMonedas
-    value: 1
   running: 0
   finished: 0
   unidad: {fileID: 0}
@@ -285,7 +284,7 @@ MonoBehaviour:
   haEjecutadoOtraAccionEsteTurno: 0
   haRecibidoRecompensaStayStillEsteTurno: 0
   datosTropa: {fileID: 7998358376482031689}
-  saludPersonaje: {fileID: 0}
+  saludPersonaje: {fileID: 6107677002383253687}
 --- !u!212 &3125106428952465553
 SpriteRenderer:
   serializedVersion: 2

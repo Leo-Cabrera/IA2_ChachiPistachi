@@ -66,7 +66,8 @@ public class UnidadHex : MonoBehaviour
         return !yaSeHaMovido &&
                !seHaDesplazadoEsteTurno &&
                !haEjecutadoOtraAccionEsteTurno &&
-               !haRecibidoRecompensaStayStillEsteTurno;
+               !haRecibidoRecompensaStayStillEsteTurno && 
+               !yaHaAtacadoEsteTurno;
     }
 
     

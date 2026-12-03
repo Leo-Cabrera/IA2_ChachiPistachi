@@ -61,13 +61,27 @@ public class Blackboard : MonoBehaviour
         curaReclamada[objetivo] = agente;
         return true;
     }
+
+    //necesitamos reservar una moneda por si dos tropas se interesan en la misma, puedan tenerse en cuenta
+    //recibe agente que es la tropa y moneda que es la moneda de la casilla que esta revisando
+    public bool MonedaReservada(UnidadHex agente, HexTile moneda)
+    {
+        return moneda != null &&  //tenemos una casilla con moneda valida 
+               monedaReclamada.TryGetValue(moneda, out var otro) &&  //busca esa casilla en el diccionario
+               //false= la moneda no esta reservada, true = moneda reservada y guarda al agente que mira en variable otro
+               otro != agente; //si el agente que mira es el mismo con la moneda reservada devuelve false
+               //por lo que sigue con la reserva, si es distinto devuelve true porque ya se ha reservado a un agente diferente 
+    }
+
+    //cuando una moneda no esta reservada, la reclama para reservarsela
     public bool ReclamarMoneda(UnidadHex agente, HexTile moneda)
     {
-        if (moneda == null) return false;
-        if (monedaReclamada.TryGetValue(moneda, out var otro) && otro != agente)
-            return false;
-        monedaReclamada[moneda] = agente;
-        return true;
+        if (moneda == null || MonedaReservada(agente, moneda))
+            return false; //si no hay moneda o monedareservada devuelve true, es que ya esta reservada no se puede reclamar
+
+        //si no se entra a ese if entonces si podemos reclamar la moneda y reservarla a un agente
+        monedaReclamada[moneda] = agente;  //guardamos quien va a por ella
+        return true;  //y devolvemos true porque hemos podido hacer la reserva
     }
     public void LiberarObjetivo(UnidadHex agente)
     {
@@ -79,6 +93,7 @@ public class Blackboard : MonoBehaviour
     public void LimpiarTurno()
     {
         objetivoReclamado.Clear();
+        monedaReclamada.Clear();  //borra los encargos del turno anterior, el sistema elegira si una tropa va por una moneda nueva o la misma
         casillaReservada.Clear();
         turnoTerminado.Clear();
     }

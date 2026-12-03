@@ -275,7 +275,19 @@ public class GAgent : MonoBehaviour
 
             if (actionQueue != null && actionQueue.Count > 0)
             {
-               
+                //si el objetivo es conseguir monedas y el plan incluye farming, si al menos una accion que miremos es tipo farming (esto es importante porque 
+                //pueden conseguir monedas con staystill pero no es de tipo farming, solo reservara una moneda si su plan es con farming
+                if (nombreObjetivo == "ConseguirMonedas" &&
+                    actionQueue.Any(accion => accion is Farming) &&
+                    blackBoard != null)
+                {
+                    //si reclamarmoneda devuelve false, es que no hemos podido reservar la moneda de destinoActual para la unidad que estamos usando
+                    if (blackBoard.ReclamarMoneda(unidad, destinoActual) == false)
+                    {
+                        actionQueue = null;  //el plan relacionado con esa moneda no se guarda porque ha fracasado al no poder reservarla
+                        continue;  //pasamos al siguiente objetivo a ver si se puede hacer ahora un nuevo plan
+                    }
+                }
 
                 currentGoal = sg;
 
@@ -486,7 +498,9 @@ public class GAgent : MonoBehaviour
                 //        return true;
                 //    }
                 //}
-                return destinoActual != null;
+                //return destinoActual != null;
+
+                return true;  //para que el goap pueda tener en cuenta staystill aunque el evaluador no encuentre una moneda disponible
 
             case "Proteger":
                 objetivoUnidad = control.evaluador.AliadoHeridoMasCercano(this.unidad);

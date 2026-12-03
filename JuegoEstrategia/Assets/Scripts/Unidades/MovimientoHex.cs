@@ -50,15 +50,21 @@ public class MovimientoHex : MonoBehaviour
     }
 
     // El presupuesto se pasa explícitamente: no depende de puntosMovimientoRestantes
-    public Dictionary<HexTile, float> CalcularCasillasAlcanzables(UnidadHex unidad, float presupuesto)
+    public Dictionary<HexTile, float> CalcularCasillasAlcanzables(UnidadHex unidad, float presupuesto, HexTile origen = null)
     {
+        //origen es la casilla desde la que queremos hacer las cuentas. Si le pasamos una casilla, el calculo empieza ahi
+        //si llamamos al metodo con los dos parametros de siempre, origen vale null y el if busca donde esta realmente la tropa
+        HexTile inicio = origen; 
 
-        if (UsaLimitesPorTerreno(unidad.datosTropa)) return CalcularCasillasConLimites(unidad);
+        if (inicio == null)  //si no le hemos pasado valor a origen desde la llamada del metodo
+            inicio = grid.ObtenerCasilla(unidad.coordenadaX, unidad.coordenadaY);  //buscamos la casilla donde esta la tropa
+
+        if (UsaLimitesPorTerreno(unidad.datosTropa)) 
+            return CalcularCasillasConLimites(unidad, inicio);
 
         Dictionary<HexTile, float> alcanzables = new Dictionary<HexTile, float>();
         List<HexTile> pendientes = new List<HexTile>();
 
-        HexTile inicio = grid.ObtenerCasilla(unidad.coordenadaX, unidad.coordenadaY);
         if (inicio == null) return alcanzables;
         if (presupuesto <= 0) return alcanzables;
 
@@ -228,13 +234,13 @@ public class MovimientoHex : MonoBehaviour
             tropa.tipoTropa == TipoTropa.Turtwig;
     }
 
-    private Dictionary<HexTile, float> CalcularCasillasConLimites(UnidadHex unidad)
+    //añadimos lo de inicio porque asi ya llegara del primer metodo calcularcasillasalcanzables
+    private Dictionary<HexTile, float> CalcularCasillasConLimites(UnidadHex unidad, HexTile inicio)
     {
         Dictionary<HexTile, float> alcanzables = new Dictionary<HexTile, float>();
         List<EstadoMovimiento> pendientes = new List<EstadoMovimiento>();
         List<EstadoMovimiento> procesados = new List<EstadoMovimiento>();
 
-        HexTile inicio = grid.ObtenerCasilla(unidad.coordenadaX, unidad.coordenadaY);
         if (inicio == null) return alcanzables;
 
         EstadoMovimiento estadoInicial = new EstadoMovimiento();

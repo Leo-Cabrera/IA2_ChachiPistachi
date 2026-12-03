@@ -755,6 +755,56 @@ public class EvaluadorTactico : MonoBehaviour
     // NUEVO: BÚSQUEDA DE MONEDAS
     // =========================================================
 
+    //este metodo calcula cuatas monedas de mas o menos ganaria la tropa si se mueve a por la moneda
+    //los parametros son: lo que cobraria al llegar, cuantos turnos gastaria para llegar, lo que cobra por quedarse quieta en un turno
+    private int VentajaMoneda(int valorMoneda, int turnos, int recompensaPorTurno)
+    {
+        int monedasSiEspera = turnos * recompensaPorTurno;   //calculamos cuanto cobraria si estuviera quieta en vez ir a por la moneda
+        return valorMoneda - monedasSiEspera;  
+        //devolvemos si renta moverse o no. EJ: si la moneda cuesta 5 y tarda 3 turnos donde cobra 1 moneda por turno -> 5-3 = 2, consigue más moviendose
+    }
+
+    //lo usamos para saber si segui una ruta, cuantas monedas de mas o de menos se ganarian en comparacion con quedarse quieto
+    //recibe la unidad que valora el viaje, la lista de casillas del camino, el mobjeto moneda que leemos su valor
+    public int VentajaRutaMoneda(UnidadHex unidad, List<HexTile> ruta, Moneda moneda)
+    {
+        ControlUnidades control = ControlUnidades.instance;
+
+        if (control == null || unidad == null || unidad.datosTropa == null ||
+            moneda == null || ruta == null || ruta.Count <= 1 ||  //ruta vacia o que solo contiene la casilla actual
+            unidad.puntosMovimientoMaximos <= 0)  //no tiene puntos de movimiento
+        {
+            return 0;  //si devuelve 0 la ruta queda descartada, porque al elegir moneda solo aceptamos ventajas >0
+        }
+
+        int costeTotal = 0;
+
+        //i = 1 porque entrar en la casilla donde ya estás no cuesta movimiento
+        for (int i = 1; i < ruta.Count; i++)
+        {
+            int coste = control.ObtenerCosteMovimiento(unidad, ruta[i]);  //calcula el coste de entrar en la siguiente casilla
+
+            //sumamos el coste de entrar en cada casilla y descartamos la ruta si hay un paso imposible o si no podemos empezar este turno
+            if (coste == int.MaxValue ||
+                coste > unidad.puntosMovimientoMaximos ||
+                (i == 1 && coste > unidad.puntosMovimientoRestantes))
+            {
+                return 0;
+            }
+
+            costeTotal += coste;
+        }
+
+        //estima cuantos tunos se usarian para el viaje (si da decimal se redondea hacia arriba)
+        int turnos = Mathf.CeilToInt(costeTotal / (float)unidad.puntosMovimientoMaximos);
+        
+        //calcula la recompensa por quedarse quieta la tropa. NIvel 0 cobra 1, nivel 1 cobra 2, nivel 2 cobra 3
+        int recompensa = Mathf.Clamp(unidad.datosTropa.nivel, 0, 2) + 1;
+
+        //usamos el metodo de antes para comparar el valor de la moneda con lo que se ganaria quedandose quieto
+        return VentajaMoneda(moneda.valor, turnos, recompensa);
+    }
+
     public List<HexTile> ElegirRutaHaciaMoneda(
         UnidadHex unidad,
         out HexTile monedaObjetivo)
@@ -784,7 +834,8 @@ public class EvaluadorTactico : MonoBehaviour
 
         List<HexTile> mejorRuta = new List<HexTile>();
 
-        float menorCoste = float.MaxValue;
+        //float menorCoste = float.MaxValue;
+        int mejorVentaja = 0;
 
         foreach (HexTile casilla in todasLasCasillas)
         {
@@ -795,7 +846,15 @@ public class EvaluadorTactico : MonoBehaviour
                 continue;
             }
 
-            if (casilla == casillaInicial)
+            //el blackboard está referenciado. Luego se hace que se mire si la moneda que miramos está reservada
+            //si está reservada por una unidad distinta del la unidad que le pasamos devolverá true, sino devolverá false
+            if (Blackboard.Instancia != null && Blackboard.Instancia.MonedaReservada(unidad, casilla))
+            {
+                continue;  //si esta la moneda reservada pasamos a la siguiente vuelta del foreach,asi no calcula la ruta 
+                           //hacia una moneda que no tiene asignada, y podrá pasar a valorar otra moneda
+            }
+
+            /*if (casilla == casillaInicial)
             {
                 monedaObjetivo = casilla;
                 return new List<HexTile> { casillaInicial };
@@ -833,6 +892,19 @@ public class EvaluadorTactico : MonoBehaviour
                 menorCoste = costeRuta;
                 mejorRuta = ruta;
                 monedaObjetivo = casilla;
+            }*/
+
+            List<HexTile> ruta = RutaHaciaTile(unidad, casilla); //busca el camino desde la tropa hasta la casilla que estamos revisando
+            Moneda moneda = casilla.monedaEnCasilla.GetComponent<Moneda>();  //obtenemos los datos de la moneda en esa casilla
+            int ventaja = VentajaRutaMoneda(unidad, ruta, moneda);  //llamamos al metodo creado antes para ver si rnenta la ruta
+
+            //EJ: si la primera moneda da −1, el if falla porque −1 es menor que 0. Si la segunda da +1, la guardamos
+            //si todas dan 0 o menos, monedaObjetivo sigue en null y el GOAP podra valorar StayStill
+            if (ventaja > mejorVentaja) 
+            {
+                mejorVentaja = ventaja;  //cambiariamos la mejor ventaja ahora porque es mejor 1 que 0 
+                mejorRuta = ruta;  //la mejor ruta la actualizamos tambien
+                monedaObjetivo = casilla;  //y marcamos esa casilla como nuestro objetivo
             }
         }
 
@@ -845,7 +917,7 @@ public class EvaluadorTactico : MonoBehaviour
                 "[Farming] Moneda elegida en (" +
                 monedaObjetivo.coordenadaX + "," +
                 monedaObjetivo.coordenadaY +
-                "). Coste total: " + menorCoste
+                "). Ventaja: " + mejorVentaja
             );
         }
 

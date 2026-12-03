@@ -64,7 +64,7 @@ MonoBehaviour:
   haEjecutadoOtraAccionEsteTurno: 0
   haRecibidoRecompensaStayStillEsteTurno: 0
   datosTropa: {fileID: 5568584367087682550}
-  saludPersonaje: {fileID: 0}
+  saludPersonaje: {fileID: 4476909932332818128}
 --- !u!212 &2525263202369781917
 SpriteRenderer:
   serializedVersion: 2

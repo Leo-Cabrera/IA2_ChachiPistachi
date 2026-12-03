@@ -4140,7 +4140,7 @@ MonoBehaviour:
   pesoPeligro: 0.3
   pesoVentajaTerreno: 1
   pesoTerrenoObjetivo: 0.5
-  debugCostes: 0
+  debugCostes: 1
 --- !u!4 &1697715949
 Transform:
   m_ObjectHideFlags: 0

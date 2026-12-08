@@ -9,19 +9,25 @@ public class EntradaPercepcion
     public int turnoVisto;          // turno en que se actualizó
     public bool visibleAhora;       // hay línea de visión este turno
 }
+public class ReclamoCuracion
+{
+    public UnidadHex curador;
+    public bool pacienteSeAcerca;   
+    public int turnoReclamo;
+}
 
 public class Blackboard : MonoBehaviour
 {
     public static Blackboard Instancia { get; private set; }
 
     //coodinacion de objetivos entre agentes
-    private readonly Dictionary<UnidadHex, UnidadHex> objetivoReclamado = new();
+    private readonly Dictionary<UnidadHex, List<UnidadHex>> atacantesPorObjetivo = new();
     private readonly Dictionary<UnidadHex, UnidadHex> proteccionReclamada = new();
-    private readonly Dictionary<UnidadHex, UnidadHex> curaReclamada = new();
+    private readonly Dictionary<UnidadHex, ReclamoCuracion> curaReclamada = new();
     private readonly Dictionary<HexTile, UnidadHex> monedaReclamada = new();
     private readonly Dictionary<HexTile, UnidadHex> casillaReservada = new();
     private readonly HashSet<UnidadHex> turnoTerminado = new();
-
+    private int maxAtacantesPorObjetivo = 2;
     //percepcion
     [Header("Configuración")]
     public int alcanceVision = 4;
@@ -37,28 +43,87 @@ public class Blackboard : MonoBehaviour
 
     //coodinacion de objetivos entre agentes
 
+    //ataque
+
+    public int AtacantesDe(UnidadHex objetivo)
+    {
+        return objetivo != null && atacantesPorObjetivo.TryGetValue(objetivo, out var l)
+            ? l.Count : 0;
+    }
+    public bool AtaqueSaturado(UnidadHex objetivo, UnidadHex consulta = null)
+    {
+        if (objetivo == null) return true;
+        if (!atacantesPorObjetivo.TryGetValue(objetivo, out var l)) return false;
+        if (consulta != null && l.Contains(consulta)) return false;
+        return l.Count >= maxAtacantesPorObjetivo;
+    }
     public bool ReclamarObjetivoAtaque(UnidadHex agente, UnidadHex objetivo)
     {
-        if (objetivo == null) return false;
-        if (objetivoReclamado.TryGetValue(objetivo, out var otro) && otro != agente)
-            return false;
-        objetivoReclamado[objetivo] = agente;
+        if (agente == null || objetivo == null) return false;
+
+        if (!atacantesPorObjetivo.TryGetValue(objetivo, out var lista))
+        {
+            lista = new List<UnidadHex>();
+            atacantesPorObjetivo[objetivo] = lista;
+        }
+
+        if (lista.Contains(agente)) return true;              // ya lo tenía
+        if (lista.Count >= maxAtacantesPorObjetivo) return false;
+
+        lista.Add(agente);
         return true;
     }
+    //defensa
+    public bool DefensaSaturada(UnidadHex objetivo, UnidadHex consulta = null)
+    {
+        if (objetivo == null) return true;
+        if (!proteccionReclamada.TryGetValue(objetivo, out var otro)) return false;
+        if (consulta != null && otro == consulta) return false;
+        return true;
+    }
+
     public bool ReclamarObjetivoProteccion(UnidadHex agente, UnidadHex objetivo)
     {
-        if (objetivo == null) return false;
+        if (agente == null || objetivo == null) return false;
+
         if (proteccionReclamada.TryGetValue(objetivo, out var otro) && otro != agente)
             return false;
         proteccionReclamada[objetivo] = agente;
         return true;
     }
-    public bool ReclamarObjetivoCuracion(UnidadHex agente, UnidadHex objetivo)
+    //curacion
+    public bool CuraSaturada(UnidadHex objetivo, UnidadHex consulta = null)
     {
-        if (objetivo == null) return false;
-        if (curaReclamada.TryGetValue(objetivo, out var otro) && otro != agente)
-            return false;
-        curaReclamada[objetivo] = agente;
+        if (objetivo == null) return true;
+        if (!curaReclamada.TryGetValue(objetivo, out var r)) return false;
+        if (consulta != null && r.curador == consulta) return false;
+        return true;
+    }
+    public ReclamoCuracion ReclamoDe(UnidadHex paciente)
+    {
+        if (paciente == null) return null;
+        return curaReclamada.TryGetValue(paciente, out var r) ? r : null;
+    }
+
+    public bool PacienteSeAcerca(UnidadHex paciente)
+    {
+        var r = ReclamoDe(paciente);
+        return r != null && r.pacienteSeAcerca;
+    }
+    public bool ReclamarObjetivoCuracion(UnidadHex curador, UnidadHex paciente,
+                                     EvaluadorTactico evaluador, int turnoActual)
+    {
+        if (curador == null || paciente == null || evaluador == null) return false;
+
+        if (curaReclamada.TryGetValue(paciente, out var existente))
+            return existente.curador == curador;   // ya es mío, o lo lleva otro
+
+        curaReclamada[paciente] = new ReclamoCuracion
+        {
+            curador = curador,
+            pacienteSeAcerca = evaluador.DebeAcercarseElPaciente(paciente, curador),
+            turnoReclamo = turnoActual
+        };
         return true;
     }
 
@@ -85,17 +150,53 @@ public class Blackboard : MonoBehaviour
     }
     public void LiberarObjetivo(UnidadHex agente)
     {
+        if (agente == null) return;
+
+        QuitarValor(proteccionReclamada, agente);
+        QuitarValor(monedaReclamada, agente);
+        QuitarValor(casillaReservada, agente);
+        QuitarCuracionDe(agente);
+
+        foreach (var par in atacantesPorObjetivo)
+            par.Value.Remove(agente);
+        LimpiarListasVacias();
+    }
+
+    private void QuitarCuracionDe(UnidadHex agente)
+    {
         var claves = new List<UnidadHex>();
-        foreach (var par in objetivoReclamado)
+        foreach (var par in curaReclamada)
+            if (par.Value.curador == agente) claves.Add(par.Key);
+        foreach (var k in claves) curaReclamada.Remove(k);
+    }
+    public void LiberarObjetivoAtaque(UnidadHex agente)
+    {
+        if (agente == null) return;
+        foreach (var par in atacantesPorObjetivo)
+            par.Value.Remove(agente);
+        LimpiarListasVacias();
+    }
+    public void LiberarCuracion(UnidadHex curador, UnidadHex paciente)
+    {
+        if (paciente == null) return;
+        if (curaReclamada.TryGetValue(paciente, out var r) && r.curador == curador)
+            curaReclamada.Remove(paciente);
+    }
+    private static void QuitarValor<TKey>(Dictionary<TKey, UnidadHex> dict, UnidadHex agente)
+    {
+        var claves = new List<TKey>();
+        foreach (var par in dict)
             if (par.Value == agente) claves.Add(par.Key);
-        foreach (var k in claves) objetivoReclamado.Remove(k);
+        foreach (var k in claves) dict.Remove(k);
     }
     public void LimpiarTurno()
     {
-        objetivoReclamado.Clear();
-        monedaReclamada.Clear();  //borra los encargos del turno anterior, el sistema elegira si una tropa va por una moneda nueva o la misma
+        monedaReclamada.Clear();
         casillaReservada.Clear();
+        proteccionReclamada.Clear();
+        curaReclamada.Clear();
         turnoTerminado.Clear();
+        SanearReclamos();
     }
 
     public void MarcarTurnoTerminado(UnidadHex u) => turnoTerminado.Add(u);
@@ -105,6 +206,47 @@ public class Blackboard : MonoBehaviour
             if (u != null && !turnoTerminado.Contains(u)) return false;
         return true;
     }
+    public void SanearReclamos()
+    {
+        PurgarMuertos(proteccionReclamada);
+        PurgarMuertos(monedaReclamada);
+        PurgarMuertos(casillaReservada);
+
+        foreach (var par in atacantesPorObjetivo)
+            par.Value.RemoveAll(a => !SigueViva(a));
+        LimpiarListasVacias();
+
+        var curasMuertas = new List<UnidadHex>();
+        foreach (var par in curaReclamada)
+            if (!SigueViva(par.Key) || !SigueViva(par.Value.curador))
+                curasMuertas.Add(par.Key);
+        foreach (var k in curasMuertas) curaReclamada.Remove(k);
+    }
+
+
+    private static void PurgarMuertos<TKey>(Dictionary<TKey, UnidadHex> dict)
+    {
+        var claves = new List<TKey>();
+        foreach (var par in dict)
+            if (!SigueViva(par.Value)) claves.Add(par.Key);
+        foreach (var k in claves) dict.Remove(k);
+    }
+
+    private static bool SigueViva(UnidadHex u)
+    {
+        if (u == null) return false;
+        if (u.saludPersonaje == null) return true;
+        return u.saludPersonaje.vidaActual > 0;
+    }
+
+    private void LimpiarListasVacias()
+    {
+        var vacias = new List<UnidadHex>();
+        foreach (var par in atacantesPorObjetivo)
+            if (par.Value.Count == 0) vacias.Add(par.Key);
+        foreach (var k in vacias) atacantesPorObjetivo.Remove(k);
+    }
+    
 
     //percepcion
     public void ActualizarPercepcion(List<UnidadHex> observadores,List<UnidadHex> objetivos,

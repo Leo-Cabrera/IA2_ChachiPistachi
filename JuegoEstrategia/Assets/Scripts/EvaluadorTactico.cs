@@ -13,6 +13,7 @@ public class EvaluadorTactico : MonoBehaviour
     public float pesoPeligro = 1f;
     public float pesoVentajaTerreno = 1f;
     public float pesoTerrenoObjetivo = 0.5f;
+    public int turnosMaximos = 2;
 
     [Header("Debug")]
     public bool debugCostes = false;
@@ -191,8 +192,15 @@ public class EvaluadorTactico : MonoBehaviour
         return ruta;
     }
 
-
     public UnidadHex ObtenerUnidadObjetivo(UnidadHex enemigo)
+    {
+        UnidadHex elegido = BuscarObjetivo(enemigo, ignorarSaturados: false);
+        if (elegido == null)                                  // si esta saturado ignorar la saturacion
+            elegido = BuscarObjetivo(enemigo, ignorarSaturados: true);
+        return elegido;
+    }
+
+    private UnidadHex BuscarObjetivo(UnidadHex enemigo, bool ignorarSaturados)
     {
         List<UnidadHex> objetivos = blackBoard.UnidadesConocidas();
 
@@ -203,7 +211,7 @@ public class EvaluadorTactico : MonoBehaviour
             return null;
         }
 
-        
+        float costeMaximo = enemigo.puntosMovimientoMaximos * turnosMaximos;
 
         UnidadHex mejorObjetivo = null;
         float menorCoste = float.MaxValue;
@@ -212,6 +220,8 @@ public class EvaluadorTactico : MonoBehaviour
         {
             if (objetivo == null || !objetivo.esJugador)
                 continue;
+            if (!ignorarSaturados && blackBoard != null &&
+                blackBoard.AtaqueSaturado(objetivo, enemigo)) continue;
 
             List<HexTile> ruta = RutaHaciaUnidad(
                 enemigo,
@@ -242,6 +252,8 @@ public class EvaluadorTactico : MonoBehaviour
 
             if (!rutaValida)
                 continue;
+
+            if (costeRuta > costeMaximo) continue;
 
             if (costeRuta < menorCoste)
             {
@@ -287,8 +299,14 @@ public class EvaluadorTactico : MonoBehaviour
         return monedaObjetivo;
     }
 
-
     public UnidadHex AliadoHeridoMasCercano(UnidadHex enemigo)
+    {
+        UnidadHex elegido = BuscarVulnerable(enemigo, ignorarSaturados: false);
+        if (elegido == null)                                  // si esta saturado ignorar la saturacion
+            elegido = BuscarVulnerable(enemigo, ignorarSaturados: true);
+        return elegido;
+    }
+    public UnidadHex BuscarVulnerable(UnidadHex enemigo, bool ignorarSaturados)
     {
         if (enemigo == null ||
             ControlUnidades.instance == null ||
@@ -298,7 +316,7 @@ public class EvaluadorTactico : MonoBehaviour
         {
             return null;
         }
-
+        float costeMaximo = enemigo.puntosMovimientoMaximos + 1;
         List<UnidadHex> aliados =
             ControlUnidades.instance.tropasEnemigas;
 
@@ -313,6 +331,9 @@ public class EvaluadorTactico : MonoBehaviour
             {
                 continue;
             }
+
+            if (!ignorarSaturados && blackBoard != null &&
+                blackBoard.DefensaSaturada(aliado, enemigo)) continue;
 
             SaludPersonaje salud =
                 aliado.GetComponent<SaludPersonaje>();
@@ -358,7 +379,7 @@ public class EvaluadorTactico : MonoBehaviour
 
             if (!rutaValida)
                 continue;
-
+            if (costeRuta > costeMaximo) continue;
             if (costeRuta < menorCoste)
             {
                 menorCoste = costeRuta;
@@ -378,6 +399,129 @@ public class EvaluadorTactico : MonoBehaviour
         return mejorAliado;
     }
 
+    public UnidadHex ObtenerAliadoCurar(UnidadHex enemigo)
+    {
+        UnidadHex elegido = BuscarVulnerableCurar(enemigo, ignorarSaturados: false);
+        if (elegido == null)                                  // si esta saturado ignorar la saturacion
+            elegido = BuscarVulnerableCurar(enemigo, ignorarSaturados: true);
+        return elegido;
+    }
+    public UnidadHex BuscarVulnerableCurar(UnidadHex enemigo, bool ignorarSaturados)
+    {
+        if (enemigo == null ||
+            ControlUnidades.instance == null ||
+            ControlUnidades.instance.tropasEnemigas == null ||
+            movimiento == null ||
+            movimiento.pesosTerreno == null)
+        {
+            return null;
+        }
+        List<UnidadHex> aliados =
+            ControlUnidades.instance.tropasEnemigas;
+
+        UnidadHex mejorAliado = null;
+        float menorCoste = float.MaxValue;
+
+        foreach (UnidadHex aliado in aliados)
+        {
+            if (aliado == null ||
+                aliado == enemigo ||
+                aliado.esJugador)
+            {
+                continue;
+            }
+
+            if (!ignorarSaturados && blackBoard != null &&
+                blackBoard.CuraSaturada(aliado, enemigo)) continue;
+
+            SaludPersonaje salud =
+                aliado.GetComponent<SaludPersonaje>();
+
+            if (salud == null)
+                salud = aliado.GetComponentInChildren<SaludPersonaje>();
+
+            if (salud == null)
+                salud = aliado.GetComponentInParent<SaludPersonaje>();
+
+            if (salud == null)
+                continue;
+
+            if (salud.vidaActual >= salud.vidaMaxima)
+                continue;
+
+            List<HexTile> ruta = RutaHaciaUnidad(
+                enemigo,
+                aliado
+            );
+
+            if (ruta == null || ruta.Count == 0)
+                continue;
+
+            float costeRuta = 0f;
+            bool rutaValida = true;
+
+            for (int i = 1; i < ruta.Count; i++)
+            {
+                int coste = movimiento.pesosTerreno.ObtenerCoste(
+                    enemigo.datosTropa,
+                    ruta[i].tipoTerreno
+                );
+
+                if (coste <= 0)
+                {
+                    rutaValida = false;
+                    break;
+                }
+
+                costeRuta += coste;
+            }
+
+            if (!rutaValida)
+                continue;
+            if (costeRuta < menorCoste)
+            {
+                menorCoste = costeRuta;
+                mejorAliado = aliado;
+            }
+        }
+
+        if (debugCostes && mejorAliado != null)
+        {
+            Debug.Log(
+                "[IA] Aliado herido elegido: " +
+                mejorAliado.name +
+                ". Coste de ruta: " + menorCoste
+            );
+        }
+
+        return mejorAliado;
+    }
+    public bool DebeAcercarseElPaciente(UnidadHex paciente, UnidadHex curador)
+    {
+        if (paciente == null || curador == null) return false;
+
+        List<HexTile> rutaPaciente = RutaHaciaUnidad(paciente, curador);
+        if (rutaPaciente == null || rutaPaciente.Count == 0) return false;  // no puedo llegar
+
+        float costePaciente = CosteRuta(paciente, rutaPaciente);
+        if (costePaciente <= 0f) return false;                              // ya está al lado
+
+        List<HexTile> rutaCurador = RutaHaciaUnidad(curador, paciente);
+        if (rutaCurador == null || rutaCurador.Count == 0) return true;     // el curador no llega
+
+        return costePaciente < CosteRuta(curador, rutaCurador);
+    }
+    private float CosteRuta(UnidadHex u, List<HexTile> ruta)
+{
+    float total = 0f;
+    for (int i = 1; i < ruta.Count; i++)
+    {
+        int c = movimiento.pesosTerreno.ObtenerCoste(u.datosTropa, ruta[i].tipoTerreno);
+        if (c <= 0) return float.MaxValue;
+        total += c;
+    }
+    return total;
+}
 
     public HexTile CasillaMasLejana(UnidadHex enemigo)
     {

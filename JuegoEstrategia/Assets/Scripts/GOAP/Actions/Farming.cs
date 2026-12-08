@@ -7,8 +7,17 @@ public class Farming : GAction
 
     public override bool PrePerform()
     {
-        return base.unidad != null &&
-               agent.beliefs.HasState("puedeMoverse");
+        if(base.unidad == null || agent == null) return false;
+
+        if(agent.destinoActual == null || !agent.beliefs.HasState("puedeMoverse")) return false;
+
+        if (!Blackboard.Instancia.ReclamarMoneda(unidad, agent.destinoActual))
+        {
+            agent.destinoActual = null;      // otro se lo ha quedado: replanifica
+            agent.rutaCacheValida = false;
+            return false;
+        }
+        return true;
     }
 
     public override bool PostPerform()

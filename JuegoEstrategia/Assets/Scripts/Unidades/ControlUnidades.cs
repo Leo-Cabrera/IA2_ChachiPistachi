@@ -806,7 +806,7 @@ public class ControlUnidades : MonoBehaviour
 
         turnoEnemigoEnCurso = false;
         esTurnoJugador = true;
-
+        Blackboard.Instancia.SanearReclamos();
         GameManager.instance.CambiarTurno();
     }
 

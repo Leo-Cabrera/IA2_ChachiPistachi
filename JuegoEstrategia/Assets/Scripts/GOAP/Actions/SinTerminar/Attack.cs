@@ -18,7 +18,15 @@ public class Attack : GAction
         if (unidad.datosTropa.tipoTropa == TipoTropa.Happiny)
             return false;
 
-        return agent.beliefs.HasState("preparadoAtacar");
+        if(!agent.beliefs.HasState("preparadoAtacar")) return false;
+
+        if (!Blackboard.Instancia.ReclamarObjetivoAtaque(unidad, agent.objetivoUnidad))
+        {
+            agent.objetivoUnidad = null;      // otro se lo ha quedado: replanifica
+            agent.rutaCacheValida = false;
+            return false;
+        }
+        return true;
     }
 
     public override bool PostPerform()
@@ -30,6 +38,7 @@ public class Attack : GAction
         unidad.yaSeHaMovido = true;
         base.unidad.haElegidoStayStillEsteTurno = false;
         base.unidad.haRecibidoRecompensaStayStillEsteTurno = false;
+        Blackboard.Instancia.LiberarObjetivoAtaque(unidad);
         return true;
     }
 

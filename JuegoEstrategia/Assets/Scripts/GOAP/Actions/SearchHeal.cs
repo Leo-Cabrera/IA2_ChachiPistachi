@@ -7,8 +7,26 @@ public class SearchHeal : GAction
 {
     public override bool PrePerform()
     {
-        return true;
+        if (unidad == null) return false;
+
+        ReclamoCuracion reclamo = Blackboard.Instancia != null
+            ? Blackboard.Instancia.ReclamoDe(unidad) : null;
+        
+        if (reclamo != null && reclamo.curador != null)
+        {
+            // si me toca acercarme, el objetivo es el curador; si no, me quedo quieto
+            agent.objetivoUnidad = reclamo.pacienteSeAcerca ? reclamo.curador : null;
+            agent.destinoActual = null;
+            agent.rutaCacheValida = false;
+            return true;
+        }
+
+        agent.objetivoUnidad = null;
+        agent.destinoActual = base.agent.control.evaluador.BuscarCuraCercana(unidad);
+        agent.rutaCacheValida = false;
+        return agent.destinoActual != null;
     }
+
 
     public override bool PostPerform()
     {
@@ -27,7 +45,14 @@ public class SearchHeal : GAction
     public override void IniciateAction()
     {
         finished = false;
+        if(agent.destinoActual == null && agent.objetivoUnidad == null)
+        {
+            finished = true;
+            return;
+        }
         StartCoroutine(SearchHealCoroutine());
+
+        
     }
     private IEnumerator SearchHealCoroutine()
     {

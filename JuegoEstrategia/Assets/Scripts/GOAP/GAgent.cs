@@ -334,8 +334,14 @@ public class GAgent : MonoBehaviour
             beliefs.RemoveState("puedeMoverse");
 
 
-        if (EnemigoAlLado() && !unidad.yaHaAtacadoEsteTurno || AliadoAlLado())
+        if (unidad.datosTropa.tipoTropa != TipoTropa.Happiny &&
+            EnemigoAlLado() && !unidad.yaHaAtacadoEsteTurno )
 
+        {
+            beliefs.SetState("preparadoAtacar", 1);
+        }
+        else if (unidad.datosTropa.tipoTropa == TipoTropa.Happiny &&
+            AliadoAlLado() && !unidad.yaHaAtacadoEsteTurno)
         {
             beliefs.SetState("preparadoAtacar", 1);
         }
@@ -458,65 +464,25 @@ public class GAgent : MonoBehaviour
         switch (clave)
         {
             case "Atacar":
-                //codigo viejo
                 objetivoUnidad = control.evaluador.ObtenerUnidadObjetivo(this.unidad);
                 destinoActual = null;
-                //fin codigo viejo
 
-                //posiblesObjetivos = control.evaluador.ObtenerEnemigosCercanos(this.unidad);
-                //foreach (HexTile objetivo in posiblesObjetivos)
-                //{
-                //    if (blackBoard.ReclamarObjetivo(this.unidad, objetivo))
-                //    {
-                //        objetivoUnidad = objetivo;
-                //        destinoActual = null;
-                //        return true;
-                //    }
-                //}
                 return objetivoUnidad != null;
 
             case "Curarse":
                 destinoActual = control.evaluador.BuscarCuraCercana(this.unidad);
                 objetivoUnidad = null;
-                if (!blackBoard.ReclamarObjetivoCuracion(this.unidad, this.unidad)) return false;
-                //esto hay que revisarlo porque estaría bien que su objetivo si van a curarlo
-                //sea la unidad de cura o que se quede quieto
                 return destinoActual != null;
 
             case "ConseguirMonedas":
                 destinoActual = control.evaluador.ObtenerMonedaObjetivo(this.unidad);
                 objetivoUnidad = null;
-                //fin codigo viejo
-
-                //posiblesObjetivos = control.evaluador.ReclamarMoneda(this.unidad);
-                //foreach (HexTile objetivo in posiblesObjetivos)
-                //{
-                //    if (blackBoard.ReclamarObjetivoCuracion(this.unidad, objetivo))
-                //    {
-                //        objetivoUnidad = null;
-                //        destinoActual = objetivo;
-                //        return true;
-                //    }
-                //}
-                //return destinoActual != null;
-
                 return true;  //para que el goap pueda tener en cuenta staystill aunque el evaluador no encuentre una moneda disponible
 
             case "Proteger":
                 objetivoUnidad = control.evaluador.AliadoHeridoMasCercano(this.unidad);
                 destinoActual = null;
-                //fin codigo viejo
 
-                //posiblesObjetivos = control.evaluador.AliadoHeridoMasCercano(this.unidad);
-                //foreach (HexTile objetivo in posiblesObjetivos)
-                //{
-                //    if (blackBoard.ReclamarObjetivoProteccion(this.unidad, objetivo))
-                //    {
-                //        objetivoUnidad = objetivo;
-                //        destinoActual = null;
-                //        return true;
-                //    }
-                //}
                 return objetivoUnidad != null;
 
             case "Huir":
@@ -526,20 +492,8 @@ public class GAgent : MonoBehaviour
                 return destinoActual != null;
 
             case "Curar":
-                objetivoUnidad = control.evaluador.AliadoHeridoMasCercano(this.unidad);
+                objetivoUnidad = control.evaluador.ObtenerAliadoCurar(this.unidad);
                 destinoActual = null;
-                //fin codigo viejo
-
-                //posiblesObjetivos = control.evaluador.BuscarCuraCercana(this.unidad);
-                //foreach (HexTile objetivo in posiblesObjetivos)
-                //{
-                //    if (blackBoard.ReclamarObjetivoCuracion(this.unidad, objetivo))
-                //    {
-                //        objetivoUnidad = objetivo;
-                //        destinoActual = null;
-                //        return true;
-                //    }
-                //}
                 return objetivoUnidad != null;
 
             case "Patrullar":

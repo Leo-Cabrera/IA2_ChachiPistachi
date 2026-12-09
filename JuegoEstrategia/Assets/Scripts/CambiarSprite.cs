@@ -12,7 +12,7 @@ public class CambiarSprites : MonoBehaviour
     void Start()
     {
         //guardamos el componente del render porque lo necesitaremos para dibujar luego las evoluciones
-        spriteRenderer = GetComponent<SpriteRenderer>();
+        spriteRenderer = GetComponentInChildren<SpriteRenderer>();
 
         // Sprite inicial
         //spriteRenderer.sprite = sprite1;

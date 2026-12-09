@@ -264,34 +264,36 @@ public class IAGlobal : MonoBehaviour
         float fuerzaIA = FuerzaEquipo(control.tropasEnemigas);
         float fuerzaJugador = FuerzaEquipo(control.tropasJugador);
 
-        int cerca = TropasCerca();  //guardamos cuantas tropas de la Ia tiene un adversario cerca
+        estado = Estado.Ataque;  //entrariamos en el estado de ataque
 
-        if (cerca == 0)  //si no tiene ninguna tropa enemiga cerca
-        {
-            estado = Estado.Economia;  //nos vamos a centrar en la economia para mejorar nuestras tropas
-        }
+        //int cerca = TropasCerca();  //guardamos cuantas tropas de la Ia tiene un adversario cerca
 
-        //ponemos el 0.85 que representa el 85% de la fuerza del jugador, entonces is la IA tiene una fuerza
-        //menos al 85% consideramos que existe una desventaja importante entre un equipo y otro
-        else if (fuerzaIA < fuerzaJugador * 0.85f)
-        {
-            estado = Estado.Defensa;  //por ello decidimos estar en estado Defensa, no nos rentara atacar
-        }
+        //if (cerca == 0)  //si no tiene ninguna tropa enemiga cerca
+        //{
+        //    estado = Estado.Economia;  //nos vamos a centrar en la economia para mejorar nuestras tropas
+        //}
 
-        //si la fuerza es mayor al 115% de la fuerza del jugador, tenemos una ventaja considerable
-        else if (fuerzaIA > fuerzaJugador * 1.15f)
-        {
-            estado = Estado.Ataque;  //entrariamos en el estado de ataque
-        }
+        ////ponemos el 0.85 que representa el 85% de la fuerza del jugador, entonces is la IA tiene una fuerza
+        ////menos al 85% consideramos que existe una desventaja importante entre un equipo y otro
+        //else if (fuerzaIA < fuerzaJugador * 0.85f)
+        //{
+        //    estado = Estado.Defensa;  //por ello decidimos estar en estado Defensa, no nos rentara atacar
+        //}
 
-        //las fuerzas que tiene son iguales o no entran en el umbral asi que no hace falta atacar o defender
-        else
-        {
-            estado = Estado.Economia;  //entramos en economia para centrarnos en mejorar las tropas
-        }
+        ////si la fuerza es mayor al 115% de la fuerza del jugador, tenemos una ventaja considerable
+        //else if (fuerzaIA > fuerzaJugador * 1.15f)
+        //{
+        //    estado = Estado.Ataque;  //entrariamos en el estado de ataque
+        //}
 
-        Debug.Log("Estado IA: " + estado + " | Fuerza IA: " + fuerzaIA +
-                  " | Fuerza jugador: " + fuerzaJugador + " | Tropas cerca: " + cerca);
+        ////las fuerzas que tiene son iguales o no entran en el umbral asi que no hace falta atacar o defender
+        //else
+        //{
+        //    estado = Estado.Economia;  //entramos en economia para centrarnos en mejorar las tropas
+        //}
+
+        //Debug.Log("Estado IA: " + estado + " | Fuerza IA: " + fuerzaIA +
+        //          " | Fuerza jugador: " + fuerzaJugador + " | Tropas cerca: " + cerca);
     }
 
     //necesitamos este metodo para conectar nuestra fsm global con el goap de cada tropa, usaremos prioridades dinamicas

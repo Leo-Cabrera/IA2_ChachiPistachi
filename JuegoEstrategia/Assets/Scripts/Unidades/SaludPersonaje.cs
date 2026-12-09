@@ -1,5 +1,7 @@
 
 using UnityEngine;
+using System.Collections;
+using System.Collections.Generic;
 
 public class SaludPersonaje : MonoBehaviour
 {
@@ -9,6 +11,7 @@ public class SaludPersonaje : MonoBehaviour
     public int vidaMaxima = 100;
     public int vidaActual;
 
+    public GameObject pocion;
     void Awake()
     {
         vidaActual = Mathf.Clamp(
@@ -47,7 +50,7 @@ public class SaludPersonaje : MonoBehaviour
         {
             ControladorVida.Instancia.ActualizarSiSeleccionado(this);
         }
-
+        EfectoCurar();
         Debug.Log("Vida actual: " + vidaActual);
     }
 
@@ -62,7 +65,7 @@ public class SaludPersonaje : MonoBehaviour
         {
             ControladorVida.Instancia.ActualizarSiSeleccionado(this);
         }
-
+        EfectoRecibirAtaque();
         Debug.Log("Daño recibido: " + value);
         Debug.Log("Vida restante: " + vidaActual);
 
@@ -70,5 +73,31 @@ public class SaludPersonaje : MonoBehaviour
         {
             Debug.Log(gameObject.name + " ha sido derrotado.");
         }
+    }
+    public void EfectoRecibirAtaque()
+    {
+        StartCoroutine(Temblor(1f, 0.1f));
+    }
+    public IEnumerator Temblor(float duracion, float amplitud)
+    {
+        Transform visual = this.transform;
+        Vector3 basePos = visual.localPosition;
+        float t = 0f;
+        
+        while (t < duracion)
+        {
+            t += Time.deltaTime;
+            visual.localPosition = basePos + (Vector3)(Random.insideUnitCircle * amplitud);
+            yield return null;
+        }
+
+        visual.localPosition = basePos;
+    }
+
+    public void EfectoCurar()
+    {
+        Debug.Log("Efecto de curación activado.");
+        GameObject item = Instantiate(pocion, this.transform.position, this.transform.rotation);
+        Destroy(item, 0.75f);
     }
 }

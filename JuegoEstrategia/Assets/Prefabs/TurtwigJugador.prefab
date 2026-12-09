@@ -205,6 +205,7 @@ MonoBehaviour:
   vidaInicial: 50
   vidaMaxima: 100
   vidaActual: 50
+  pocion: {fileID: 793145908530728000, guid: 081669d7dd129664da0ee6809875fbea, type: 3}
 --- !u!114 &-1171587583024334372
 MonoBehaviour:
   m_ObjectHideFlags: 0

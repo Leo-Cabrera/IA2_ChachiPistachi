@@ -389,6 +389,7 @@ MonoBehaviour:
   vidaInicial: 50
   vidaMaxima: 100
   vidaActual: 50
+  pocion: {fileID: 793145908530728000, guid: 081669d7dd129664da0ee6809875fbea, type: 3}
 --- !u!70 &-9083021734347623500
 CapsuleCollider2D:
   m_ObjectHideFlags: 0

@@ -50,6 +50,32 @@ public class Heal : GAction
         finished = false;
         Debug.Log(base.unidad.datosTropa.nombreTropa + " Ha curado");
 
+        SaludPersonaje salud = agent.objetivoUnidad.GetComponent<SaludPersonaje>();
+
+        if (salud == null)
+            salud = agent.objetivoUnidad.GetComponentInChildren<SaludPersonaje>();
+
+        if (salud == null)
+            salud = agent.objetivoUnidad.GetComponentInParent<SaludPersonaje>();
+
+        if (salud == null)
+        {
+            Debug.LogWarning( "Happiny trato de curar pero no tiene SaludPersonaje."
+            );
+            finished = true;
+            return;
+        }
+
+        int dañoBase = base.unidad.dañoAtaque;
+        int vidaAnterior = salud.vidaActual;
+
+        salud.RecuperarVida(dañoBase);
+
+        Debug.Log(
+            unidad.name + " ha usado un refugio. Vida: " +
+            vidaAnterior + " -> " + salud.vidaActual
+        );
+
         finished = true;
     }
 }

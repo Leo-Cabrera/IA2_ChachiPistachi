@@ -943,38 +943,60 @@ public class ControlUnidades : MonoBehaviour
         return true;
     }
 
+    
+    
     private int CalcularDañoAtaque(UnidadHex atacante, UnidadHex objetivo)
     {
+        if (atacante.datosTropa.tipoTropa == TipoTropa.Happiny)
+            return 0;
+
+        int nivel = atacante.datosTropa.nivel;
         int dañoBase = atacante.dañoAtaque;
-        float multiplicador = 1f;
+
+        // Daño fijo según el nivel.
+        int dañoNormal = dañoBase + (nivel * 5);
+        int dañoVentaja = 15 + (nivel * 5);
+        int dañoDesventaja = 5 + (nivel * 5);
+
+        bool tieneVentaja = false;
+        bool tieneDesventaja = false;
 
         switch (atacante.datosTropa.tipoTropa)
         {
-            case TipoTropa.Happiny:
-                return 0;
-
             case TipoTropa.Timbur:
-                multiplicador = 1.4f;
-                break;
+                return Mathf.RoundToInt(dañoNormal * 1.4f);
 
             case TipoTropa.Fennekin:
                 if (objetivo.datosTropa.tipoTropa == TipoTropa.Turtwig)
-                    multiplicador = 1.2f;
+                    tieneVentaja = true;
+                else if (objetivo.datosTropa.tipoTropa == TipoTropa.Oshawott)
+                    tieneDesventaja = true;
                 break;
 
             case TipoTropa.Turtwig:
                 if (objetivo.datosTropa.tipoTropa == TipoTropa.Oshawott)
-                    multiplicador = 1.2f;
+                    tieneVentaja = true;
+                else if (objetivo.datosTropa.tipoTropa == TipoTropa.Fennekin)
+                    tieneDesventaja = true;
                 break;
 
             case TipoTropa.Oshawott:
                 if (objetivo.datosTropa.tipoTropa == TipoTropa.Fennekin)
-                    multiplicador = 1.2f;
+                    tieneVentaja = true;
+                else if (objetivo.datosTropa.tipoTropa == TipoTropa.Turtwig)
+                    tieneDesventaja = true;
                 break;
         }
 
-        return Mathf.RoundToInt(dañoBase * multiplicador);
+        if (tieneVentaja)
+            return dañoVentaja;
+
+        if (tieneDesventaja)
+            return dañoDesventaja;
+
+        return dañoNormal;
     }
+
 
     private void OcultarBotonAtacar()
     {

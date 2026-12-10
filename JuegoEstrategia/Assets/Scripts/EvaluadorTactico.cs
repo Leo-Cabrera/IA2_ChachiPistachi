@@ -512,16 +512,16 @@ public class EvaluadorTactico : MonoBehaviour
         return costePaciente < CosteRuta(curador, rutaCurador);
     }
     private float CosteRuta(UnidadHex u, List<HexTile> ruta)
-{
-    float total = 0f;
-    for (int i = 1; i < ruta.Count; i++)
     {
-        int c = movimiento.pesosTerreno.ObtenerCoste(u.datosTropa, ruta[i].tipoTerreno);
-        if (c <= 0) return float.MaxValue;
-        total += c;
+        float total = 0f;
+        for (int i = 1; i < ruta.Count; i++)
+        {
+            int c = movimiento.pesosTerreno.ObtenerCoste(u.datosTropa, ruta[i].tipoTerreno);
+            if (c <= 0) return float.MaxValue;
+            total += c;
+        }
+        return total;
     }
-    return total;
-}
 
     public HexTile CasillaMasLejana(UnidadHex enemigo)
     {

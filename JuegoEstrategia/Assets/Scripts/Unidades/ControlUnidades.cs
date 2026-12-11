@@ -51,6 +51,8 @@ public class ControlUnidades : MonoBehaviour
 
     [HideInInspector] public int turnoActual = 0;
 
+    private Coroutine efectoAtaque;
+
 
     private void Awake()
     {
@@ -939,7 +941,7 @@ public class ControlUnidades : MonoBehaviour
         atacante.yaHaAtacadoEsteTurno = true;
 
         Debug.Log(atacante.datosTropa.nombreTropa + " ha atacado a " + objetivo.datosTropa.nombreTropa);
-
+        EfectoAtaque(objetivo.transform.position, atacante);
         return true;
     }
 
@@ -1106,5 +1108,59 @@ public class ControlUnidades : MonoBehaviour
         return movimiento.ObtenerVecinas(casillaAtacante)
             .Contains(casillaObjetivo);
     }
+    private void EfectoAtaque(Vector3 posicionObjetivo, UnidadHex posicionAtacante)
+    {
+        
+        if (efectoAtaque != null) StopCoroutine(efectoAtaque);
+        efectoAtaque = StartCoroutine(Golpe(posicionObjetivo, posicionAtacante));
+    }
 
+    private IEnumerator Golpe(Vector3 objetivo, UnidadHex atacante)
+    {
+        Transform visual = atacante.transform;
+        Vector3 baseLocal = visual.localPosition;
+        float distancia = 0.35f;
+        float ida = 0.08f;
+        float pausa = 0.04f;
+        float vuelta = 0.16f;
+
+        Transform posicionOriginal = visual;
+
+        Vector3 dir = objetivo - visual.position;
+        dir.z = 0f;
+        if (dir.sqrMagnitude < 0.0001f) dir = Vector3.right;
+        dir.Normalize();
+
+        Vector3 destino = baseLocal + dir * distancia;
+
+        // Ida: rápida, ease-out (sale disparado y frena)
+        float t = 0f;
+        while (t < ida)
+        {
+            t += Time.deltaTime;
+            float k = Mathf.Clamp01(t / ida);
+            k = 1f - (1f - k) * (1f - k);
+            visual.localPosition = Vector3.Lerp(baseLocal, destino, k);
+            yield return null;
+        }
+
+        visual.localPosition = destino;
+        yield return new WaitForSeconds(pausa);
+
+        // Vuelta: más lenta, ease-in-out
+        t = 0f;
+        while (t < vuelta)
+        {
+            t += Time.deltaTime;
+            float k = Mathf.Clamp01(t / vuelta);
+            k = k * k * (3f - 2f * k);
+            visual.localPosition = Vector3.Lerp(destino, baseLocal, k);
+            yield return null;
+        }
+
+        visual.localPosition = baseLocal;
+        atacante.transform.position = posicionOriginal.position;
+
+        efectoAtaque = null;
+    }
 }

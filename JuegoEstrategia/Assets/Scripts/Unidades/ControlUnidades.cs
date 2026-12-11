@@ -694,7 +694,7 @@ public class ControlUnidades : MonoBehaviour
             textoPuntosMovimiento != null)
         {
             textoPuntosMovimiento.text =
-                "Puntos de movimiento: " +
+                "Movimiento: " +
                 unidadActual.puntosMovimientoRestantes;
         }
     }

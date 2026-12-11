@@ -113,10 +113,10 @@ public class GameManager : MonoBehaviour
 
         // Si hay dos textos asignados, mostramos ambos saldos.
         if (textoMonedasJugador != null)
-            textoMonedasJugador.text = "Tus monedas: " + saldoJugador;
+            textoMonedasJugador.text = "Tus : " + saldoJugador;
 
         if (textoMonedasIA != null)
-            textoMonedasIA.text = "Monedas IA: " + saldoIA;
+            textoMonedasIA.text = "IA: " + saldoIA;
 
         // Compatibilidad con la interfaz antigua de un solo texto.
         if (textoMonedas != null)
@@ -129,8 +129,8 @@ public class GameManager : MonoBehaviour
                     : saldoIA;
 
                 textoMonedas.text = turnoJugador
-                    ? "Tus monedas: " + saldoActual
-                    : "Monedas IA: " + saldoActual;
+                    ? "Tus: " + saldoActual
+                    : "IA: " + saldoActual;
             }
         }
     }

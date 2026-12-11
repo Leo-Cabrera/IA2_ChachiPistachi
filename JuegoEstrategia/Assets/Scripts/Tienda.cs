@@ -28,7 +28,8 @@ public class Tienda : MonoBehaviour
 
     public ControlUnidades control; //para acceder al mapa, a gestormonedas y las tropas de los equipos
     public GameObject panelTienda;  //para poder ocultar la ventana de la tienda cuando inicie la partida
-    public TextMeshProUGUI textoCompra;  //para enseñar el texto de monedas, tropas...
+    public TextMeshProUGUI textoMonedas;
+    public TextMeshProUGUI textoTropas;
     public IAGlobal ia;
 
     //pasamos de parametros el prefab para conocer sus caracteristicas y luego si es o no jugador
@@ -62,7 +63,7 @@ public class Tienda : MonoBehaviour
                 }
 
                 //contiene la posicion de la casilla dentro del mapa de Unity
-                //WorldToViewportPoint transforma esa posición en las coordenadas muestra la cámara.
+                //WorldToViewportPoint transforma esa posiciï¿½n en las coordenadas muestra la cï¿½mara.
                 Vector3 posicion = camara.WorldToViewportPoint(casilla.transform.position);
 
                 //descartamos las casillas cerca de los extremos 10% izq 90% der)
@@ -87,7 +88,7 @@ public class Tienda : MonoBehaviour
                     continue;
                 }
 
-                //si llegamos hasta aqui, la casilla ha superado todo asi que la añadimos a la lista
+                //si llegamos hasta aqui, la casilla ha superado todo asi que la aï¿½adimos a la lista
                 disponibles.Add(casilla);
             }
         }
@@ -149,11 +150,11 @@ public class Tienda : MonoBehaviour
         compra.casilla = casilla;  //y la casilla donde aparecera
 
         if (esJugador)
-            comprasJugador.Add(compra);  //añadimos a la lista de la compra
+            comprasJugador.Add(compra);  //aï¿½adimos a la lista de la compra
         else
             comprasIA.Add(compra);  //si compra la IA usamos su lista
 
-        //añadimos esta casilla usada a reservadas para que ya no pueda haber mas tropas en esa
+        //aï¿½adimos esta casilla usada a reservadas para que ya no pueda haber mas tropas en esa
         reservadas.Add(casilla);  
 
         return true;  //devolvemos true porque la compra se ha realizado
@@ -175,7 +176,7 @@ public class Tienda : MonoBehaviour
             unidad.coordenadaX = compra.casilla.coordenadaX;
             unidad.coordenadaY = compra.casilla.coordenadaY;
 
-            //añadimos a la lista de las tropas las que acabamos de crear, en su respectivo equipo
+            //aï¿½adimos a la lista de las tropas las que acabamos de crear, en su respectivo equipo
             if (esJugador)
                 control.tropasJugador.Add(unidad);  
             else
@@ -185,16 +186,17 @@ public class Tienda : MonoBehaviour
 
     private void ActualizarTexto()
     {
-        //consultamos el saldo de monedas dle jugador por eso es true
-        textoCompra.text = "Monedas: " + control.gestorMonedas.ObtenerMonedas(true) +
-                            "\n\nTropas compradas:\n";
-                            //tambien ponemos esto fuera del foreach para que salga 1 vez
+        // Mostrar las monedas del jugador
+        textoMonedas.text = ": " +
+            control.gestorMonedas.ObtenerMonedas(true);
 
-        //recorremos las compras que hemos hecho
+        // Mostrar las tropas compradas
+        textoTropas.text = "Tropas compradas:\n";
+
         foreach (Compra compra in comprasJugador)
         {
-            //las añadimos al texto debajo de tropas compradas y con un salto de linea por cada tropa
-            textoCompra.text += compra.prefab.datosTropa.nombreTropa + "\n";
+            textoTropas.text +=
+                compra.prefab.datosTropa.nombreTropa + "\n";
         }
     }
 
@@ -210,7 +212,7 @@ public class Tienda : MonoBehaviour
         //si el metodo comprar deveulve true es que se cumplen los requisitos de compra
         if (Comprar(indice, true) ==true)
         {
-            ActualizarTexto();  //hemos comprado una tropa, se ha de añadir al texto
+            ActualizarTexto();  //hemos comprado una tropa, se ha de aï¿½adir al texto
         }
     }
 

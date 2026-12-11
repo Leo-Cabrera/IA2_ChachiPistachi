@@ -53,6 +53,8 @@ public class ControlUnidades : MonoBehaviour
 
     private Coroutine efectoAtaque;
 
+    [HideInInspector] public bool testigoEnemigos;
+
 
     private void Awake()
     {
@@ -696,17 +698,21 @@ public class ControlUnidades : MonoBehaviour
                 unidadActual.puntosMovimientoRestantes;
         }
     }
-
     public void IniciarTurnoEnemigo()
     {
+        StartCoroutine(RutinaTurnoEnemigo());
+    }
+
+    private IEnumerator RutinaTurnoEnemigo()
+    {
         if (turnoEnemigoEnCurso)
-            return;
+            yield break;
         turnoActual++;
         OcultarBotonAtacar();
 
         //refrescar blackboard
         Blackboard.Instancia.LimpiarTurno();
-        Blackboard.Instancia.TodosTerminaron(tropasEnemigas);
+        //Blackboard.Instancia.TodosTerminaron(tropasEnemigas);
         Blackboard.Instancia.ActualizarPercepcion(
             tropasEnemigas,
             tropasJugador,
@@ -740,7 +746,7 @@ public class ControlUnidades : MonoBehaviour
             tropasJugador.Count == 0)
         {
             TerminarTurnoEnemigo();
-            return;
+            yield break;
         }
 
         esTurnoJugador = false;
@@ -770,21 +776,40 @@ public class ControlUnidades : MonoBehaviour
             }
 
             agentesPendientes.Add(agente);
-            agente.OnTurnFinished += OnAgenteTurnFinished;
+            //agente.OnTurnFinished += OnAgenteTurnFinished;
         }
 
         if (agentesPendientes.Count == 0)
         {
             TerminarTurnoEnemigo();
-            return;
+            yield break;
+            
         }
 
         // Recorremos una copia para evitar errores si un agente
         // termina su turno y se elimina del HashSet original.
         foreach (GAgent agente in new List<GAgent>(agentesPendientes))
         {
+            if (agente == null) continue;
+
+            bool terminado = false;
+            System.Action<GAgent> handler = a => { if (a == agente) terminado = true; };
+
+            agente.OnTurnFinished += handler;
             agente.StartTurn();
+
+            float espera = 0f;
+            while (!terminado && espera < 15f)
+            {
+                espera += Time.deltaTime;
+                yield return null;
+            }
+            yield return new WaitForSeconds(1.5f);
+
+            if (!terminado)
+                Debug.LogError("[TURNO] " + agente.name + " no cerró su turno.");;
         }
+        TerminarTurnoEnemigo();
     }
 
     private void OnAgenteTurnFinished(GAgent agente)

@@ -72,6 +72,12 @@ public class SaludPersonaje : MonoBehaviour
         if (vidaActual == 0)
         {
             Debug.Log(gameObject.name + " ha sido derrotado.");
+            Blackboard.Instancia.SanearReclamos();
+            if(this.GAgent != null)
+            {
+                Blackboard.Instancia.LiberarObjetivo(this.GAgent.unidad);
+            }
+            EfectoMuerte();
         }
     }
     public void EfectoRecibirAtaque()
@@ -92,6 +98,26 @@ public class SaludPersonaje : MonoBehaviour
         }
 
         visual.localPosition = basePos;
+    }
+    public void EfectoMuerte()
+    {
+        StartCoroutine(TemblorMuerte(1f, 0.1f));
+    }
+    public IEnumerator TemblorMuerte(float duracion, float amplitud)
+    {
+        Transform visual = this.transform;
+        Vector3 basePos = visual.localPosition;
+        float t = 0f;
+
+        while (t < duracion)
+        {
+            t += Time.deltaTime;
+            visual.localPosition = basePos + (Vector3)(Random.insideUnitCircle * amplitud);
+            yield return null;
+        }
+
+        visual.localPosition = basePos;
+        Destroy(this.gameObject);
     }
 
     public void EfectoCurar()

@@ -90,6 +90,7 @@ public class GAgent : MonoBehaviour
         if (!success)
         {
             actionQueue = null;
+            blackBoard.LiberarObjetivo(unidad);
             FinishTurn();
         }
     }

@@ -4923,7 +4923,7 @@ MonoBehaviour:
   spriteFuego: {fileID: 21300000, guid: 3b49d657d1f1b314d8f152ed3ab1f9f4, type: 3}
   spriteTierra: {fileID: 21300000, guid: a8053e3d1cb2089439930aa110595f61, type: 3}
   spriteAgua: {fileID: 21300000, guid: 7d96f12b6c3a3784ca6ad160a3ae1e35, type: 3}
-  numeroZonas: 8
+  numeroZonas: 20
   radioZona: 2
 --- !u!4 &1393154647
 Transform:

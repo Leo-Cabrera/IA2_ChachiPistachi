@@ -63,6 +63,9 @@ public class ControlUnidades : MonoBehaviour
     public AudioSource sonidoAtk;
     public AudioSource sonidoDaño;
 
+    public float distanciaMinimaEnemigos = 3f;
+    public float separacionEquipo = 2f;
+
 
     private void Awake()
     {
@@ -372,6 +375,50 @@ public class ControlUnidades : MonoBehaviour
         unidadesColocadas = true;
     }
 
+    private bool EstaDentroDeZonaSegura(HexTile casilla)
+    {
+        Vector3 posicion = Camera.main.WorldToViewportPoint(casilla.transform.position);
+
+        float margen = 0.15f;
+
+        return posicion.x >= margen && posicion.x <= 1f - margen && posicion.y >= margen && posicion.y <= 1f - margen;
+    }
+
+
+    private bool EstaLejosDelJugador(UnidadHex unidad, HexTile casilla)
+    {
+        if (unidad.esJugador)
+            return true;
+
+        foreach (UnidadHex aliada in tropasJugador)
+        {
+            if (aliada != null &&
+                Vector2.Distance(aliada.transform.position, casilla.transform.position) < distanciaMinimaEnemigos)
+                return false;
+        }
+
+        return true;
+    }
+
+
+    private bool EstaSeparadaDeSuEquipo(UnidadHex unidad, HexTile casilla)
+    {
+        List<UnidadHex> equipo = unidad.esJugador ? tropasJugador : tropasEnemigas;
+
+        foreach (UnidadHex companera in equipo)
+        {
+            // Solo miramos las que ya se han colocado (las anteriores en la lista).
+            if (companera == unidad)
+                break;
+
+            if (companera != null &&
+                Vector2.Distance(companera.transform.position, casilla.transform.position) < separacionEquipo)
+                return false;
+        }
+
+        return true;
+    }
+
     private void ColocarUnidad(UnidadHex unidad)
     {
         if (unidad == null)
@@ -388,54 +435,35 @@ public class ControlUnidades : MonoBehaviour
             return;
         }
 
-        HexTile casilla = grid.ObtenerCasilla(
-            unidad.coordenadaX,
-            unidad.coordenadaY
-        );
-
-        if (casilla != null &&
-            casilla.esTransitable &&
-            !movimiento.EstaOcupada(casilla, unidad) &&
-            TieneMovimientoDisponible(unidad, casilla))
-        {
-            unidad.coordenadaX = casilla.coordenadaX;
-            unidad.coordenadaY = casilla.coordenadaY;
-            unidad.transform.position = casilla.transform.position;
-            return;
-        }
-
         HexTile[,] todasLasCasillas = grid.ObtenerTodasLasCasillas();
+        int ancho = todasLasCasillas.GetLength(0);
+        int alto = todasLasCasillas.GetLength(1);
 
-        for (int x = 0; x < todasLasCasillas.GetLength(0); x++)
+        for (int i = 0; i < alto; i++)
         {
-            for (int y = 0; y < todasLasCasillas.GetLength(1); y++)
+            // Jugador desde abajo, enemigos desde arriba.
+            int y = unidad.esJugador ? i : alto - 1 - i;
+
+            for (int x = 0; x < ancho; x++)
             {
                 HexTile candidata = todasLasCasillas[x, y];
 
-                if (candidata == null || !candidata.esTransitable)
-                    continue;
+                if (candidata == null || !candidata.esTransitable ||
+                !EstaDentroDeZonaSegura(candidata) ||
+                !EstaLejosDelJugador(unidad, candidata) ||
+                !EstaSeparadaDeSuEquipo(unidad, candidata) ||   
+                movimiento.EstaOcupada(candidata, unidad) ||
+                !TieneMovimientoDisponible(unidad, candidata))
+                continue;
 
-                if (movimiento.EstaOcupada(candidata, unidad))
-                    continue;
-
-                if (TieneMovimientoDisponible(unidad, candidata))
-                {
-                    unidad.coordenadaX = candidata.coordenadaX;
-                    unidad.coordenadaY = candidata.coordenadaY;
-                    unidad.transform.position = candidata.transform.position;
-
-                    Debug.LogWarning(
-                        unidad.name + " ha cambiado de posición inicial para poder moverse."
-                    );
-
-                    return;
-                }
+                unidad.coordenadaX = candidata.coordenadaX;
+                unidad.coordenadaY = candidata.coordenadaY;
+                unidad.transform.position = candidata.transform.position;
+                return;
             }
         }
 
-        Debug.LogError(
-            "No se ha encontrado una posición inicial con movimiento disponible para " + unidad.name
-        );
+        Debug.LogError("No se ha encontrado posición inicial para " + unidad.name);
     }
 
     private bool TieneMovimientoDisponible(UnidadHex unidad, HexTile casilla)

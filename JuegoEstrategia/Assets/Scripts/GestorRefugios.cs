@@ -11,8 +11,8 @@ public class GestorRefugios : MonoBehaviour
     public HexGrid grid;
     public GameObject prefabIconoRefugio;
 
-    [Range(0, 3)]
-    public int numeroRefugios = 3;
+    [Range(0, 10)]
+    public int numeroRefugios = 5;
 
     public int cantidadCuracion = 20;
 
@@ -90,12 +90,7 @@ public class GestorRefugios : MonoBehaviour
         refugiosCreados = true;
 
         // Nunca permitir m�s de tres refugios.
-        int cantidadSolicitada = Mathf.Clamp(numeroRefugios, 0, 3);
-
-        if (numeroRefugios > 3)
-        {
-            Debug.LogWarning("El n�mero de refugios se ha limitado a 3.");
-        }
+        int cantidadSolicitada = Mathf.Max(0, numeroRefugios);
 
         casillasRefugio.Clear();
 

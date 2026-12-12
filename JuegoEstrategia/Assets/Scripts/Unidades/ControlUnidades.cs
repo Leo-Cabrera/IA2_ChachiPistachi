@@ -62,6 +62,13 @@ public class ControlUnidades : MonoBehaviour
     public AudioSource sonidoEv;
     public AudioSource sonidoAtk;
     public AudioSource sonidoDaño;
+    public AudioSource sonidoDerrota;
+    public AudioSource sonidoVictoria;
+
+    public GameObject pantallaDerrota;
+    public GameObject pantallaVictoria;
+
+    public GameObject musicaManager;
 
     public float distanciaMinimaEnemigos = 3f;
     public float separacionEquipo = 2f;
@@ -111,6 +118,8 @@ public class ControlUnidades : MonoBehaviour
         {
             return;
         }
+
+        // condicionFinPartida();
 
         ActualizarTextoPuntos();
 
@@ -230,6 +239,8 @@ public class ControlUnidades : MonoBehaviour
                 }
 
             }
+
+            
 
             return;
         }
@@ -1252,5 +1263,19 @@ public class ControlUnidades : MonoBehaviour
         atacante.transform.position = posicionOriginal.position;
 
         efectoAtaque = null;
+    }
+
+    public void condicionFinPartida() {
+        Debug.Log("Ejecutando condicionFinPartida");
+        if (tropasJugador.Count == 0) {
+            musicaManager.SetActive(false);
+            pantallaDerrota.SetActive(true);
+            sonidoDerrota.Play();
+        }
+        if (tropasEnemigas.Count == 0) {
+            musicaManager.SetActive(false);
+            pantallaVictoria.SetActive(true);
+            sonidoVictoria.Play();
+        }
     }
 }

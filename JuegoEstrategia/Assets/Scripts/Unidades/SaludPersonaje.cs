@@ -16,6 +16,8 @@ public class SaludPersonaje : MonoBehaviour
     private AudioSource sonidoHeal;
     private AudioSource sonidoDeath;
 
+    private ControlUnidades controlUnidades;
+
     void Awake()
     {
         vidaActual = Mathf.Clamp(
@@ -26,6 +28,7 @@ public class SaludPersonaje : MonoBehaviour
 
         sonidoHeal = GameObject.Find("EfectoHeal").GetComponent<AudioSource>();
         sonidoDeath = GameObject.Find("EfectoDeath").GetComponent<AudioSource>();
+        controlUnidades = GameObject.Find("ControlUnidades").GetComponent<ControlUnidades>();
     }
 
     // Detectar cuando hacemos clic en el personaje
@@ -134,6 +137,18 @@ public class SaludPersonaje : MonoBehaviour
         }
 
         visual.localPosition = basePos;
+        UnidadHex unidad = GetComponent<UnidadHex>();
+
+        if (controlUnidades != null && unidad != null)
+        {
+            if (unidad.esJugador)
+                controlUnidades.tropasJugador.Remove(unidad);
+            else
+                controlUnidades.tropasEnemigas.Remove(unidad);
+        }
+
+        controlUnidades.condicionFinPartida();
+
         Destroy(this.gameObject);
     }
 

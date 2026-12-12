@@ -58,7 +58,19 @@ public class GAgent : MonoBehaviour
         unidad = GetComponent<UnidadHex>();
         blackBoard = Blackboard.Instancia;
 
+        if (unidad != null && !unidad.esJugador)
+        {
+            EvolucionGOAP evolucion = gameObject.AddComponent<EvolucionGOAP>();
+
+            evolucion.preconditions["turnoIntacto"] = 1;
+            evolucion.effects["Evolucionar"] = 1;
+            evolucion.effects["turnoIntacto"] = 0;
+
+            goals.Add(new SubGoal("Evolucionar", 1, false), 4);
+        }
+
         GAction[] acts = GetComponents<GAction>();
+
 
         foreach (GAction a in acts)
         {
@@ -360,7 +372,15 @@ public class GAgent : MonoBehaviour
             }
 
             RefreshBeliefs();  //lo necitamos para comprobar la situacion que tiene la tropa de la IA con el rival seleccionado y asi ver a que se llama
-            actionQueue = planner.plan(actions, sg.sgoals, beliefs);
+            //actionQueue = planner.plan(actions, sg.sgoals, beliefs);
+
+            bool objetivoEvolucion = nombreObjetivo == "Evolucionar";
+
+            List<GAction> accionesDelObjetivo = actions
+                .Where(accion => (accion is EvolucionGOAP) == objetivoEvolucion)
+                .ToList();
+
+            actionQueue = planner.plan(accionesDelObjetivo, sg.sgoals, beliefs);
 
             if (actionQueue != null && actionQueue.Count > 0)
             {
@@ -622,10 +642,14 @@ public class GAgent : MonoBehaviour
         bool dueloDesfavorable = control.evaluador.ContarAmenazasCercanas(unidad, true) > 0;
         bool convieneHuir = dueloDesfavorable || amenazas >= 2 || (amenazas == 1 && vidaBaja);
 
+        int dañoPrevisto = control.evaluador.CalcularDañoPrevisto(unidad);
+
         Debug.Log(
-        $"[Huir] {unidad.datosTropa.nombreTropa} | " +
-        $"Vida: {salud.vidaActual}/{salud.vidaMaxima} | " +
-        $"Amenazas: {amenazas} | Considerar huida: {convieneHuir}");
+            $"[Huir] {unidad.datosTropa.nombreTropa} | " +
+            $"Vida: {salud.vidaActual}/{salud.vidaMaxima} | " +
+            $"Amenazas: {amenazas} | Daño previsto: {dañoPrevisto} | " +
+            $"Riesgo letal: {dañoPrevisto >= salud.vidaActual} | " +
+            $"Considerar huida: {convieneHuir}");
 
         if (convieneHuir == false)
             return false;
@@ -645,6 +669,11 @@ public class GAgent : MonoBehaviour
 
         switch (clave)
         {
+            case "Evolucionar":
+                objetivoUnidad = null;
+                destinoActual = null;
+                return control.PuedeEvolucionar(unidad);
+
             case "Atacar":
                 objetivoUnidad = rivalObjetivo;
                 destinoActual = null;

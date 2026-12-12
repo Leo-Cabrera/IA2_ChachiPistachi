@@ -643,6 +643,55 @@ public class EvaluadorTactico : MonoBehaviour
         return total;
     }
 
+    public int CalcularDañoPrevisto(UnidadHex unidad)
+    {
+        ControlUnidades control = ControlUnidades.instance;
+
+        if (unidad == null || unidad.datosTropa == null || control == null ||
+            grid == null || movimiento == null ||
+            movimiento.pesosTerreno == null || blackBoard == null)
+        {
+            return 0;
+        }
+
+        HexTile casillaActual = grid.ObtenerCasilla(
+            unidad.coordenadaX, unidad.coordenadaY);
+
+        if (casillaActual == null)
+            return 0;
+
+        List<HexTile> vecinas = movimiento.ObtenerVecinas(casillaActual);
+        int dañoPrevisto = 0;
+
+        foreach (var enemigo in blackBoard.EnemigosConocidos())
+        {
+            UnidadHex rival = enemigo.unidad;
+
+            if (!enemigo.visibleAhora || rival == null ||
+                rival.datosTropa == null || rival.esJugador == unidad.esJugador)
+            {
+                continue;
+            }
+
+            SaludPersonaje saludRival = rival.GetComponent<SaludPersonaje>();
+            if (saludRival == null || saludRival.vidaActual <= 0)
+                continue;
+
+            int daño = control.CalcularDañoAtaque(rival, unidad);
+            if (daño <= 0)
+                continue;
+
+            int presupuesto = movimiento.pesosTerreno.ObtenerPresupuesto(rival.datosTropa);
+            Dictionary<HexTile, float> alcanzables =
+                movimiento.CalcularCasillasAlcanzables(rival, presupuesto);
+
+            if (vecinas.Exists(alcanzables.ContainsKey))
+                dañoPrevisto += daño;
+        }
+
+        return dañoPrevisto;
+    }
+
     public int ContarAmenazasCercanas(UnidadHex unidad, bool soloDesfavorables = false)
     {
         if (unidad == null || grid == null || blackBoard == null)
@@ -1260,6 +1309,16 @@ public class EvaluadorTactico : MonoBehaviour
             List<HexTile> ruta = RutaHaciaTile(unidad, casilla); //busca el camino desde la tropa hasta la casilla que estamos revisando
             Moneda moneda = casilla.monedaEnCasilla.GetComponent<Moneda>();  //obtenemos los datos de la moneda en esa casilla
             int ventaja = VentajaRutaMoneda(unidad, ruta, moneda);  //llamamos al metodo creado antes para ver si rnenta la ruta
+
+            if (debugCostes && moneda != null && unidad.datosTropa.tipoTropa == TipoTropa.Turtwig)
+            {
+                int turnos = TurnosParaRecorrer(unidad, ruta);
+                string tiempo = turnos == int.MaxValue ? "sin ruta válida" : $"{turnos} turno(s)";
+
+                Debug.Log($"[MONEDA TURTWIG] Casilla ({casilla.coordenadaX}, {casilla.coordenadaY}) " +
+                          $"| Valor: {moneda.valor} | Llegada: {tiempo} | Ventaja: {ventaja}");
+            }
+
 
             //EJ: si la primera moneda da −1, el if falla porque −1 es menor que 0. Si la segunda da +1, la guardamos
             //si todas dan 0 o menos, monedaObjetivo sigue en null y el GOAP podra valorar StayStill

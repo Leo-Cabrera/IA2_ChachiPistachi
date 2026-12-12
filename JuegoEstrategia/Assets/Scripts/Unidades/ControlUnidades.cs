@@ -70,6 +70,8 @@ public class ControlUnidades : MonoBehaviour
 
     public GameObject musicaManager;
 
+    private const int CosteEvolucion = 5;
+
 
     private void Awake()
     {
@@ -299,6 +301,7 @@ public class ControlUnidades : MonoBehaviour
             ControladorVida.Instancia.DeseleccionarPersonaje();
     }
 
+    /*
     public void Evolucionar()
     {
         //solo podemos evolucionar una tropa propia seleccionada, que no se este moviendo durante nuestro turno, no durante el de la IA
@@ -361,6 +364,89 @@ public class ControlUnidades : MonoBehaviour
 
         //en el pr�ximo turno, recuperar� movimiento seg�n su nuevo nivel
         unidadesAliadasReiniciadas = false;
+    }*/
+
+
+    public void Evolucionar()
+    {
+        if (!unidadSeleccionada || unidadActual == null || !unidadActual.esJugador)
+            return;
+
+        if (!IntentarEvolucionar(unidadActual))
+            return;
+
+        unidadSeleccionada = false;
+        LimpiarPuntosMovimiento();
+        unidadActual.GetComponent<GlowUnidad>()?.SetGlow(false);
+        OcultarBotonAtacar();
+        ActualizarTextoPuntos();
+        unidadesAliadasReiniciadas = false;
+    }
+
+    public bool PuedeEvolucionar(UnidadHex unidad)
+    {
+        if (unidad == null || movimientoEnCurso || gestorMonedas == null ||
+            unidad.yaSeHaMovido || unidad.seHaDesplazadoEsteTurno ||
+            unidad.yaHaAtacadoEsteTurno)
+        {
+            return false;
+        }
+
+        if (unidad.esJugador)
+        {
+            if (GameManager.instance == null || !GameManager.instance.TurnoJugador())
+                return false;
+        }
+        else if (!turnoEnemigoEnCurso)
+        {
+            return false;
+        }
+
+        DatosTropa datos = unidad.datosTropa;
+        CambiarSprites sprites = unidad.GetComponent<CambiarSprites>();
+        MovimientoHex movimiento = GetComponent<MovimientoHex>();
+
+        if (datos == null || datos.nivel < 0 || datos.nivel >= 2 ||
+            sprites == null || movimiento == null || movimiento.pesosTerreno == null)
+        {
+            return false;
+        }
+
+        Sprite siguiente = datos.nivel == 0 ? sprites.sprite2 : sprites.sprite3;
+
+        return siguiente != null &&
+               gestorMonedas.ObtenerMonedas(unidad.esJugador) >= CosteEvolucion;
+    }
+
+    public bool IntentarEvolucionar(UnidadHex unidad)
+    {
+        if (!PuedeEvolucionar(unidad))
+            return false;
+
+        if (!gestorMonedas.GastarMonedas(unidad.esJugador, CosteEvolucion))
+            return false;
+
+        DatosTropa datos = unidad.datosTropa;
+        datos.nivel++;
+
+        MovimientoHex movimiento = GetComponent<MovimientoHex>();
+        unidad.puntosMovimientoMaximos = movimiento.pesosTerreno.ObtenerPresupuesto(datos);
+        unidad.GetComponent<CambiarSprites>().ActualizarSpriteSegunNivel();
+
+        unidad.haEvolucionado = true;
+        unidad.yaSeHaMovido = true;
+        unidad.puntosMovimientoRestantes = 0;
+        unidad.RegistrarAccionGOAP(false);
+
+        ActualizarColorUnidad(unidad);
+
+        if (sonidoEv != null)
+            sonidoEv.Play();
+
+        Debug.Log($"[EVOLUCIÓN] {datos.nombreTropa} ({(unidad.esJugador ? "Jugador" : "IA")}) " +
+                  $"sube al nivel {datos.nivel} por {CosteEvolucion} monedas.");
+
+        return true;
     }
 
     private IEnumerator EsperarMapa()

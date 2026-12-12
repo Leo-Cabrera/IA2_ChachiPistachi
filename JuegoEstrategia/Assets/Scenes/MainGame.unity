@@ -2876,7 +2876,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.868735, g: 0.49622637, b: 1, a: 1}
+  m_Color: {r: 0.74349266, g: 0.52875, b: 0.75, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -3602,7 +3602,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -10.7141, y: 56.8201}
+  m_AnchoredPosition: {x: 3, y: 56.8201}
   m_SizeDelta: {x: 181.4283, y: 78.7599}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &916772034
@@ -3805,10 +3805,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GestorRefugios
   grid: {fileID: 1393154646}
   prefabIconoRefugio: {fileID: 803372800570197586, guid: d757db373dace8348bf8691ceb3e1523, type: 3}
-  numeroRefugios: 3
+  numeroRefugios: 5
   cantidadCuracion: 20
-  margenSeguridadVecinos: 1
-  margenBordeMapa: 0.6
+  margenSeguridadVecinos: 2
+  margenBordeMapa: 1.007
   margenPantalla: 0.08
   casillasRefugio: []
 --- !u!4 &951347679
@@ -3864,7 +3864,7 @@ MonoBehaviour:
   columnaMaxima: 24
   filaMinima: 4
   filaMaxima: 11
-  monedasPorTanda: 5
+  monedasPorTanda: 10
   sonidoMoney: {fileID: 911687235}
 --- !u!4 &970767232
 Transform:
@@ -8040,6 +8040,8 @@ MonoBehaviour:
   sonidoEv: {fileID: 911687232}
   sonidoAtk: {fileID: 911687233}
   "sonidoDa\xF1o": {fileID: 911687234}
+  distanciaMinimaEnemigos: 3
+  separacionEquipo: 3
 --- !u!1 &6498608321657713625
 GameObject:
   m_ObjectHideFlags: 0

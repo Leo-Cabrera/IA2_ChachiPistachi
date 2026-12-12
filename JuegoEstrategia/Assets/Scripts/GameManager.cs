@@ -1,10 +1,12 @@
 
 using UnityEngine;
 using TMPro;
+using UnityEngine.UI;
 
 [DefaultExecutionOrder(-100)]
 public class GameManager : MonoBehaviour
 {
+    public AudioSource buttonSound;
     public static GameManager instance;
 
     private bool turnoJugador = true;
@@ -12,6 +14,7 @@ public class GameManager : MonoBehaviour
     public bool partidaIniciada = true;  //porque tendra que iniciarse una vez terminemos con la tienda
 
     public GameObject btnSigTurno;
+    public GameObject txtSigTurno;
 
     [SerializeField] private GameObject btnEvolucionar;
 
@@ -113,10 +116,10 @@ public class GameManager : MonoBehaviour
 
         // Si hay dos textos asignados, mostramos ambos saldos.
         if (textoMonedasJugador != null)
-            textoMonedasJugador.text = "Tus monedas: " + saldoJugador;
+            textoMonedasJugador.text = "Tus : " + saldoJugador;
 
         if (textoMonedasIA != null)
-            textoMonedasIA.text = "Monedas IA: " + saldoIA;
+            textoMonedasIA.text = "IA: " + saldoIA;
 
         // Compatibilidad con la interfaz antigua de un solo texto.
         if (textoMonedas != null)
@@ -129,8 +132,8 @@ public class GameManager : MonoBehaviour
                     : saldoIA;
 
                 textoMonedas.text = turnoJugador
-                    ? "Tus monedas: " + saldoActual
-                    : "Monedas IA: " + saldoActual;
+                    ? "Tus: " + saldoActual
+                    : "IA: " + saldoActual;
             }
         }
     }
@@ -143,6 +146,7 @@ public class GameManager : MonoBehaviour
 
     public void CambiarTurno()
     {
+        buttonSound.Play();
 
         if (!partidaIniciada)  //si todavia no hemos iniciado la partida
         {
@@ -199,7 +203,17 @@ public class GameManager : MonoBehaviour
     {
         //añadimos partidainiciada porque solo queremos que se vean fuera de la tienda
         if (btnSigTurno != null)
-            btnSigTurno.SetActive(partidaIniciada && turnoJugador);
+        {
+            if (!partidaIniciada || !turnoJugador) {
+                btnSigTurno.GetComponent<Button>().interactable = false;
+                txtSigTurno.SetActive(false);
+            }
+            else {
+                btnSigTurno.GetComponent<Button>().interactable = true;
+                txtSigTurno.SetActive(true);
+            }
+        }
+            //btnSigTurno.SetActive(partidaIniciada && turnoJugador);
 
         if (btnEvolucionar != null)
             btnEvolucionar.SetActive(partidaIniciada && turnoJugador);

@@ -12,6 +12,12 @@ public class SaludPersonaje : MonoBehaviour
     public int vidaActual;
 
     public GameObject pocion;
+
+    private AudioSource sonidoHeal;
+    private AudioSource sonidoDeath;
+
+    private ControlUnidades controlUnidades;
+
     void Awake()
     {
         vidaActual = Mathf.Clamp(
@@ -19,6 +25,10 @@ public class SaludPersonaje : MonoBehaviour
             0,
             vidaMaxima
         );
+
+        sonidoHeal = GameObject.Find("EfectoHeal").GetComponent<AudioSource>();
+        sonidoDeath = GameObject.Find("EfectoDeath").GetComponent<AudioSource>();
+        controlUnidades = GameObject.Find("ControlUnidades").GetComponent<ControlUnidades>();
     }
 
     // Detectar cuando hacemos clic en el personaje
@@ -40,6 +50,7 @@ public class SaludPersonaje : MonoBehaviour
     // Recuperar vida
     public void RecuperarVida(int cantidad)
     {
+        sonidoHeal.Play();
         vidaActual = Mathf.Clamp(
             vidaActual + cantidad,
             0,
@@ -84,6 +95,7 @@ public class SaludPersonaje : MonoBehaviour
                     blackBoard.LiberarObjetivo(agente.unidad);
                 }
             }
+
             EfectoMuerte();
         }
     }
@@ -108,6 +120,7 @@ public class SaludPersonaje : MonoBehaviour
     }
     public void EfectoMuerte()
     {
+        sonidoDeath.Play();
         StartCoroutine(TemblorMuerte(1f, 0.1f));
     }
     public IEnumerator TemblorMuerte(float duracion, float amplitud)
@@ -124,11 +137,24 @@ public class SaludPersonaje : MonoBehaviour
         }
 
         visual.localPosition = basePos;
+        UnidadHex unidad = GetComponent<UnidadHex>();
+
+        if (controlUnidades != null && unidad != null)
+        {
+            if (unidad.esJugador)
+                controlUnidades.tropasJugador.Remove(unidad);
+            else
+                controlUnidades.tropasEnemigas.Remove(unidad);
+        }
+
+        controlUnidades.condicionFinPartida();
+
         Destroy(this.gameObject);
     }
 
     public void EfectoCurar()
     {
+
         Debug.Log("Efecto de curación activado.");
         GameObject item = Instantiate(pocion, this.transform.position, this.transform.rotation);
         Destroy(item, 0.75f);

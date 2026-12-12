@@ -4,6 +4,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine.InputSystem;
 using UnityEngine.EventSystems;
+using UnityEngine.UI;
 
 public class ControlUnidades : MonoBehaviour
 {
@@ -46,6 +47,7 @@ public class ControlUnidades : MonoBehaviour
 
     [Header("Combate")]
     public GameObject btnAtacar;
+    public GameObject imgAtacar;
 
     private UnidadHex objetivoSeleccionado;
 
@@ -54,6 +56,19 @@ public class ControlUnidades : MonoBehaviour
     private Coroutine efectoAtaque;
 
     [HideInInspector] public bool testigoEnemigos;
+
+    [Header("Sonidos")]
+    public AudioSource sonidoMov;
+    public AudioSource sonidoEv;
+    public AudioSource sonidoAtk;
+    public AudioSource sonidoDaño;
+    public AudioSource sonidoDerrota;
+    public AudioSource sonidoVictoria;
+
+    public GameObject pantallaDerrota;
+    public GameObject pantallaVictoria;
+
+    public GameObject musicaManager;
 
 
     private void Awake()
@@ -100,6 +115,8 @@ public class ControlUnidades : MonoBehaviour
         {
             return;
         }
+
+        // condicionFinPartida();
 
         ActualizarTextoPuntos();
 
@@ -201,13 +218,26 @@ public class ControlUnidades : MonoBehaviour
                 PuedeAtacarObjetivo(unidadActual, objetivoSeleccionado))
             {
                 if (btnAtacar != null)
-                    btnAtacar.SetActive(true);
+                {
+                    btnAtacar.GetComponent<Button>().interactable = true;
+                    btnAtacar.GetComponent<Image>().raycastTarget = true;
+                    //btnAtacar.SetActive(true);
+                    imgAtacar.SetActive(true);
+                }
             }
             else
             {
                 if (btnAtacar != null)
-                    btnAtacar.SetActive(false);
+                {
+                    btnAtacar.GetComponent<Button>().interactable = false;
+                    btnAtacar.GetComponent<Image>().raycastTarget = false;
+                    //btnAtacar.SetActive(false);
+                    imgAtacar.SetActive(false);
+                }
+
             }
+
+            
 
             return;
         }
@@ -279,6 +309,8 @@ public class ControlUnidades : MonoBehaviour
         {
             return;
         }
+
+        sonidoEv.Play();
 
         DatosTropa datos = unidadActual.datosTropa; //guardamos la referencia de los datos de la tropa
 
@@ -624,6 +656,10 @@ public class ControlUnidades : MonoBehaviour
 
         unidad.transform.position = posicionFinal;
 
+        //INICIO SONIDO
+        sonidoMov.Play();
+        //FIN SONIDO
+
         //comparamos la casilla de origen con la de destino
         if (unidad.coordenadaX != destino.coordenadaX ||
             unidad.coordenadaY != destino.coordenadaY)
@@ -693,6 +729,7 @@ public class ControlUnidades : MonoBehaviour
 
         for (int i = 1; i < ruta.Count; i++)
         {
+            sonidoMov.Play();
             HexTile casilla = ruta[i];
 
             Vector3 inicio = unidad.transform.position;
@@ -740,7 +777,7 @@ public class ControlUnidades : MonoBehaviour
             textoPuntosMovimiento != null)
         {
             textoPuntosMovimiento.text =
-                "Puntos de movimiento: " +
+                "Movimiento: " +
                 unidadActual.puntosMovimientoRestantes;
         }
     }
@@ -1010,6 +1047,12 @@ public class ControlUnidades : MonoBehaviour
         saludObjetivo.RecibirAtaque(dañoFinal);
         atacante.yaHaAtacadoEsteTurno = true;
 
+        if (atacante.esJugador) {
+            sonidoAtk.Play();
+        } else {
+            sonidoDaño.Play();
+        }
+
         Debug.Log("Daño realizado: " + dañoFinal);
 
         atacante.yaHaAtacadoEsteTurno = true;
@@ -1111,7 +1154,12 @@ public class ControlUnidades : MonoBehaviour
     private void OcultarBotonAtacar()
     {
         if (btnAtacar != null)
-            btnAtacar.SetActive(false);
+        {
+            btnAtacar.GetComponent<Button>().interactable = false;
+            btnAtacar.GetComponent<Image>().raycastTarget = false;
+            //btnAtacar.SetActive(false);
+            imgAtacar.SetActive(false);
+        }
 
         objetivoSeleccionado = null;
     }
@@ -1273,5 +1321,19 @@ public class ControlUnidades : MonoBehaviour
         atacante.transform.position = posicionOriginal.position;
 
         efectoAtaque = null;
+    }
+
+    public void condicionFinPartida() {
+        Debug.Log("Ejecutando condicionFinPartida");
+        if (tropasJugador.Count == 0) {
+            musicaManager.SetActive(false);
+            pantallaDerrota.SetActive(true);
+            sonidoDerrota.Play();
+        }
+        if (tropasEnemigas.Count == 0) {
+            musicaManager.SetActive(false);
+            pantallaVictoria.SetActive(true);
+            sonidoVictoria.Play();
+        }
     }
 }

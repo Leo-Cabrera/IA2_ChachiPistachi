@@ -1,0 +1,286 @@
+fileFormatVersion: 2
+guid: f345d8ca48e844e4280019b310bc62d9
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -5134783237174926425
+    second: Botones verdes y rojos brillantes_0
+  - first:
+      213: -7126554816009735915
+    second: Botones verdes y rojos brillantes_1
+  - first:
+      213: -9011188823137678783
+    second: Botones verdes y rojos brillantes_2
+  - first:
+      213: -6938739551462626432
+    second: Botones verdes y rojos brillantes_3
+  - first:
+      213: -4271625755526003386
+    second: Botones verdes y rojos brillantes_4
+  - first:
+      213: 6743002841061252073
+    second: Botones verdes y rojos brillantes_5
+  - first:
+      213: 6052370009039593469
+    second: Botones verdes y rojos brillantes_6
+  - first:
+      213: 5374708388879706148
+    second: Botones verdes y rojos brillantes_7
+  - first:
+      213: -5418400513708479185
+    second: Botones verdes y rojos brillantes_8
+  - first:
+      213: -1059274919172335365
+    second: Botones verdes y rojos brillantes_9
+  - first:
+      213: -2648077366598044024
+    second: Botones verdes y rojos brillantes_10
+  - first:
+      213: 3607519284257076295
+    second: Botones verdes y rojos brillantes_11
+  - first:
+      213: -1681527964644293931
+    second: Botones verdes y rojos brillantes_12
+  - first:
+      213: -6851033368829531666
+    second: Botones verdes y rojos brillantes_13
+  - first:
+      213: -5008628230493957895
+    second: Botones verdes y rojos brillantes_14
+  - first:
+      213: 1426794833490190331
+    second: Botones verdes y rojos brillantes_15
+  - first:
+      213: -2976880235513320033
+    second: Botones verdes y rojos brillantes_16
+  - first:
+      213: 3897258570763643201
+    second: Botones verdes y rojos brillantes_17
+  - first:
+      213: -6538718971120849296
+    second: Botones verdes y rojos brillantes_18
+  - first:
+      213: 1879148170567060141
+    second: Botones verdes y rojos brillantes_19
+  - first:
+      213: 4301150337153961847
+    second: Botones verdes y rojos brillantes_20
+  - first:
+      213: 5278667145544678475
+    second: Botones verdes y rojos brillantes_21
+  - first:
+      213: 2972329612031884506
+    second: Botones verdes y rojos brillantes_22
+  - first:
+      213: 5383561151817933664
+    second: Botones verdes y rojos brillantes_23
+  - first:
+      213: 3103518569676758473
+    second: Botones verdes y rojos brillantes_24
+  - first:
+      213: -6543976084757356782
+    second: Botones verdes y rojos brillantes_25
+  - first:
+      213: 6211114259105108679
+    second: Botones verdes y rojos brillantes_26
+  - first:
+      213: 2418230195480334749
+    second: Botones verdes y rojos brillantes_27
+  - first:
+      213: 3611694877202989774
+    second: Botones verdes y rojos brillantes_28
+  - first:
+      213: 7163438469811586887
+    second: Botones verdes y rojos brillantes_29
+  - first:
+      213: 9105133414254292035
+    second: Botones verdes y rojos brillantes_30
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Botones verdes y rojos brillantes_13
+      rect:
+        serializedVersion: 2
+        x: 927
+        y: 268
+        width: 770
+        height: 361
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ee9619a037d3ce0a0800000000000000
+      internalID: -6851033368829531666
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Botones verdes y rojos brillantes_15
+      rect:
+        serializedVersion: 2
+        x: 84
+        y: 271
+        width: 771
+        height: 338
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bff9b81775efcc310800000000000000
+      internalID: 1426794833490190331
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: c73874d46bf15b74db46bdc3434c9035
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Botones verdes y rojos brillantes_0: -5134783237174926425
+      Botones verdes y rojos brillantes_1: -7126554816009735915
+      Botones verdes y rojos brillantes_10: -2648077366598044024
+      Botones verdes y rojos brillantes_11: 3607519284257076295
+      Botones verdes y rojos brillantes_12: -1681527964644293931
+      Botones verdes y rojos brillantes_13: -6851033368829531666
+      Botones verdes y rojos brillantes_14: -5008628230493957895
+      Botones verdes y rojos brillantes_15: 1426794833490190331
+      Botones verdes y rojos brillantes_16: -2976880235513320033
+      Botones verdes y rojos brillantes_17: 3897258570763643201
+      Botones verdes y rojos brillantes_18: -6538718971120849296
+      Botones verdes y rojos brillantes_19: 1879148170567060141
+      Botones verdes y rojos brillantes_2: -9011188823137678783
+      Botones verdes y rojos brillantes_20: 4301150337153961847
+      Botones verdes y rojos brillantes_21: 5278667145544678475
+      Botones verdes y rojos brillantes_22: 2972329612031884506
+      Botones verdes y rojos brillantes_23: 5383561151817933664
+      Botones verdes y rojos brillantes_24: 3103518569676758473
+      Botones verdes y rojos brillantes_25: -6543976084757356782
+      Botones verdes y rojos brillantes_26: 6211114259105108679
+      Botones verdes y rojos brillantes_27: 2418230195480334749
+      Botones verdes y rojos brillantes_28: 3611694877202989774
+      Botones verdes y rojos brillantes_29: 7163438469811586887
+      Botones verdes y rojos brillantes_3: -6938739551462626432
+      Botones verdes y rojos brillantes_30: 9105133414254292035
+      Botones verdes y rojos brillantes_31: -2080959080
+      Botones verdes y rojos brillantes_4: -4271625755526003386
+      Botones verdes y rojos brillantes_5: 6743002841061252073
+      Botones verdes y rojos brillantes_6: 6052370009039593469
+      Botones verdes y rojos brillantes_7: 5374708388879706148
+      Botones verdes y rojos brillantes_8: -5418400513708479185
+      Botones verdes y rojos brillantes_9: -1059274919172335365
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

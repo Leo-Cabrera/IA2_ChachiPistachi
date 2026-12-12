@@ -26,6 +26,8 @@ public class GestorMonedas : MonoBehaviour
     private GameObject monedaCreada;
     private int monedasEnMapa = 0;
 
+    public AudioSource sonidoMoney;
+
     public int ObtenerMonedas(bool esJugador)
     {
         return esJugador ? monedasJugador : monedasIA;
@@ -232,6 +234,8 @@ public class GestorMonedas : MonoBehaviour
         casillaDestino.monedaEnCasilla = null;
 
         Destroy(monedaEnCasilla);
+
+        sonidoMoney.Play();
 
         if (unidad.esJugador)
             monedasJugador += valorRecogido;

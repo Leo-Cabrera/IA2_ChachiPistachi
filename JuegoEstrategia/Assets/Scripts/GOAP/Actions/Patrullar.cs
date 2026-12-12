@@ -6,14 +6,14 @@ public class Patrullar : GAction
 {
     public override bool IsAchievable()
     {
-        // Definir directamente las condiciones de la acción.
+        // Definir directamente las condiciones de la acciï¿½n.
         preconditions.Clear();
         effects.Clear();
 
-        // Solo podemos patrullar si todavía podemos movernos.
+        // Solo podemos patrullar si todavï¿½a podemos movernos.
         preconditions["puedeMoverse"] = 1;
 
-        // Esta acción cumple el objetivo GOAP Patrullar.
+        // Esta acciï¿½n cumple el objetivo GOAP Patrullar.
         effects["Patrullar"] = 1;
 
         if (unidad == null ||
@@ -42,15 +42,15 @@ public class Patrullar : GAction
         if (ruta == null || ruta.Count <= 1)
         {
             Debug.LogWarning(
-                "[Patrullar] No se encuentra una ruta válida."
+                "[Patrullar] No se encuentra una ruta vï¿½lida."
             );
 
             return false;
         }
 
         Debug.Log(
-            "[Patrullar] Acción disponible. " +
-            "Precondición puedeMoverse=1 y efecto Patrullar=1."
+            "[Patrullar] Acciï¿½n disponible. " +
+            "Precondiciï¿½n puedeMoverse=1 y efecto Patrullar=1."
         );
 
         return true;

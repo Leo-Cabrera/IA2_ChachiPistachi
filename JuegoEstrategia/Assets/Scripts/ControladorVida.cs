@@ -70,7 +70,7 @@ public class ControladorVida : MonoBehaviour
         );
 
         textoVida.text =
-            "Vida: " +
+            ": " +
             personajeSeleccionado.vidaActual +
             "/" + vidaMaxima;
     }

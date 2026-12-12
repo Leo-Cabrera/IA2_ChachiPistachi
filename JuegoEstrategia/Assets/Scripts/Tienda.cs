@@ -21,6 +21,8 @@ public class Tienda : MonoBehaviour
         public HexTile casilla;  //referencia al hexagono donde aparezca al iniciar
     }
 
+    public AudioSource buttonSound;
+
     private List<Compra> comprasJugador = new List<Compra>();  //los productos que seleccione el jugador
     private List<Compra> comprasIA = new List<Compra>();  //los que seleccione la IA
 
@@ -106,6 +108,7 @@ public class Tienda : MonoBehaviour
     //bool porque devolvera si ha sido posible la compra, indice dependiendo de la tropa y quien la compra
     public bool Comprar(int indice, bool esJugador)
     {
+        buttonSound.Play();
         //si la partida ha empezado, el indice no coincide con alguna tropa
         if (GameManager.instance.partidaIniciada ||
             indice < 0 || indice >= productos.Count)

@@ -119,9 +119,8 @@ public class GAgent : MonoBehaviour
             return;
         }
 
-    
-        // Si no quedan puntos de movimiento,
-        // comprobamos si todavía puede atacar.
+        /*
+        //Si no quedan puntos de movimiento,comprobamos si todavía puede atacar
         if (unidad.puntosMovimientoRestantes <= 0)
         {
             RefreshBeliefs();
@@ -132,7 +131,7 @@ public class GAgent : MonoBehaviour
                 FinishTurn();
                 return;
             }
-        }
+        }*/
 
         // Si no quedan acciones en el plan, comprobamos el objetivo.
         if (actionQueue != null && actionQueue.Count == 0)
@@ -146,6 +145,24 @@ public class GAgent : MonoBehaviour
 
             FinishTurn();
             return;
+        }
+
+        if (lastAction != null)
+        {
+            bool puedeAtacarTrasAvanzar =
+                lastAction is Advance &&
+                unidad.seHaDesplazadoEsteTurno &&
+                actionQueue != null && actionQueue.Count > 0 &&
+                actionQueue.Peek() is Attack &&
+                control != null && control.evaluador != null &&
+                control.PuedeAtacarObjetivo(unidad, objetivoUnidad) &&
+                control.evaluador.ConvieneEnfrentarse(unidad, objetivoUnidad, true);
+
+            if (puedeAtacarTrasAvanzar == false)
+            {
+                FinishTurn();
+                return;
+            }
         }
 
         // Ejecutamos la siguiente acción.
@@ -216,17 +233,44 @@ public class GAgent : MonoBehaviour
         PlanTurn();
     }
 
+    //devuelve el primer rival visible al que la tropa puede atacar
+    private UnidadHex BuscarAtaqueInmediato()
+    {
+        if (control == null || blackBoard == null)  //si no estan referenciados
+            return null;
+
+        foreach (var enemigo in blackBoard.EnemigosConocidos())  //recorre los enemigos conocidos que tenemos en el blackboard
+        {
+            if (enemigo.visibleAhora &&  //el enemigo esta visible en este turno, para asegurarnos que no es de un turno anterior
+                control.PuedeAtacarObjetivo(unidad, enemigo.unidad) &&  //si la tropa puede atacar a ese enemigo (rival con vida y en cuna casilla vecina)
+                blackBoard.AtaqueSaturado(enemigo.unidad, unidad) == false && //si hay hueco para reservar en el blackboard al rival que se quiere atacar
+                control.evaluador.ConvieneEnfrentarse(unidad, enemigo.unidad, true))
+            {
+                return enemigo.unidad;  //si se cumplen todas 
+            }
+        }
+
+        return null;  //si no hay ninguno al que pueda atacar el evaluador haria sus cosas y podria encontrar a uno para acercarse 
+    }
+
     //necesitamos este metodo aqui para que el goap conozca la posible nueva prioridad del objetivo de la tropa (atacar...)
-    private int ObtenerPrioridad(SubGoal objetivo)
+    private int ObtenerPrioridad(SubGoal objetivo, bool ataqueInmediato, bool priorizarMoneda)
     {
         int prioridadBase = goals[objetivo];  //obtenemos la prioridad inicial que tiene la tropa en ese objetivo (atacar->prioridad 5)
+
+        if (objetivo.sgoals.ContainsKey("Huir") &&
+            control != null && control.evaluador != null &&
+            control.evaluador.ContarAmenazasCercanas(unidad, true) > 0)
+        {
+            prioridadBase = Mathf.Max(prioridadBase, 7);
+        }
 
         if (control != null && control.ia != null)  //si tenemos accesor a ControlUnidades e IAGlobal
         {
             //accedemos a la ia global y llamamos al metodo Prioridad, como tenemos almacenados los objetivos como un subogoal
             // usamos lo de sgoals.key.first para extraer el nombre del objetivo en el que estemos y que asi sea un string que es lo que pide el metodo de iaglobal
 
-            return control.ia.Prioridad(objetivo.sgoals.Keys.First(), prioridadBase);
+            return control.ia.Prioridad(objetivo.sgoals.Keys.First(), prioridadBase, ataqueInmediato, priorizarMoneda);
         }
 
         //si por lo que sea la ia global no esta disponible usamos la prioridad inicial y asi funcionaria sin depender de la fsm
@@ -242,10 +286,53 @@ public class GAgent : MonoBehaviour
 
         planner = new GPlanner();
 
+        /*UnidadHex rivalInmediato = BuscarAtaqueInmediato();  //guarda a quien podemos atacar
+        bool ataqueInmediato = rivalInmediato != null;  //si hay un rival al que podemos atacar entonces ataqueinmedito igualara true
+
+        UnidadHex rivalPreferido = rivalInmediato  //guarda el rival que puede atacar directamente si lo hay, si no lo hay
+                                   ?? control.evaluador.BuscarAtaqueFavorableEsteTurno(unidad);  //busca a ver si hay alguno favorable que este a 1 turno de movimiento
+                                   //si ambas busquedas fallan devuelve null
+
+        HexTile monedaObjetivo = control.evaluador.ObtenerMonedaObjetivo(unidad);  //guarda la moneda que el evaluador considera rentable frente a estar quieto
+        bool tieneObjetivoAtacar = goals.Keys.Any(g => g.sgoals.ContainsKey("Atacar"));
+        bool priorizarMoneda = tieneObjetivoAtacar && monedaObjetivo != null && rivalPreferido == null;  //se aplica a las tropas que tienen Atacar entre sus objetivos*/
+
+        EvaluadorTactico evaluador = control.evaluador;
+        bool tieneObjetivoAtacar = goals.Keys.Any(g => g.sgoals.ContainsKey("Atacar"));
+
+        UnidadHex rivalObjetivo = null;
+        bool ataqueInmediato = false;
+
+        if (tieneObjetivoAtacar)
+        {
+            rivalObjetivo = BuscarAtaqueInmediato();
+            ataqueInmediato = rivalObjetivo != null;
+
+            rivalObjetivo = rivalObjetivo
+                ?? evaluador.BuscarAtaqueFavorableEsteTurno(unidad)
+                ?? evaluador.ObtenerUnidadObjetivo(unidad);
+        }
+
+        List<HexTile> rutaMoneda = evaluador.ElegirRutaHaciaMoneda(
+            unidad, out HexTile monedaObjetivo);
+
+        bool priorizarMoneda = false;
+
+        if (tieneObjetivoAtacar && !ataqueInmediato && monedaObjetivo != null)
+        {
+            int turnosMoneda = evaluador.TurnosParaRecorrer(unidad, rutaMoneda);
+            int turnosAtaque = rivalObjetivo == null
+                ? int.MaxValue
+                : evaluador.TurnosParaRecorrer(
+                    unidad, evaluador.RutaHaciaUnidad(unidad, rivalObjetivo));
+
+            priorizarMoneda = turnosMoneda < turnosAtaque;
+        }
+
         // Conservamos las prioridades de cada tropa.
         // Solo aleatorizamos los objetivos con igual prioridad.
         List<SubGoal> availableGoals = goals.Keys
-            .OrderByDescending(g => ObtenerPrioridad(g)) //ahora por cada objetivo se llama a obtener prioridad para consultar la estrategia de la fsm
+            .OrderByDescending(g => ObtenerPrioridad(g, ataqueInmediato, priorizarMoneda)) //ahora por cada objetivo se llama a obtener prioridad para consultar la estrategia de la fsm
             .ThenBy(g => Random.value)
             .ToList();
 
@@ -253,7 +340,7 @@ public class GAgent : MonoBehaviour
         {
             string nombreObjetivo = sg.sgoals.Keys.First();
 
-            if (!AsignarDestino(sg))
+            if (!AsignarDestino(sg, rivalObjetivo, monedaObjetivo))
             {
                 Debug.LogWarning(
                     "[GOAP] No se ha podido asignar un destino para: " +
@@ -272,6 +359,7 @@ public class GAgent : MonoBehaviour
                 );
             }
 
+            RefreshBeliefs();  //lo necitamos para comprobar la situacion que tiene la tropa de la IA con el rival seleccionado y asi ver a que se llama
             actionQueue = planner.plan(actions, sg.sgoals, beliefs);
 
             if (actionQueue != null && actionQueue.Count > 0)
@@ -292,7 +380,7 @@ public class GAgent : MonoBehaviour
 
                 currentGoal = sg;
 
-                Debug.Log("[IA] " + unidad.datosTropa.nombreTropa + " elige " + nombreObjetivo +  " con prioridad " + ObtenerPrioridad(sg));
+                Debug.Log("[IA] " + unidad.datosTropa.nombreTropa + " elige " + nombreObjetivo +  " con prioridad " + ObtenerPrioridad(sg, ataqueInmediato, priorizarMoneda));
 
                 break;
             }
@@ -334,18 +422,25 @@ public class GAgent : MonoBehaviour
         else
             beliefs.RemoveState("puedeMoverse");
 
+        //para borrar la condicion del turno anterior antes de volver a comprobar la posicion. Si un enemigo cerca se ha movido lejos que no crea que sigue cerca
+        beliefs.RemoveState("EnemigoAlLado");
+        beliefs.RemoveState("AliadoAlLado");
 
         if (unidad.datosTropa.tipoTropa != TipoTropa.Happiny &&
             EnemigoAlLado() && !unidad.yaHaAtacadoEsteTurno )
 
         {
             beliefs.SetState("preparadoAtacar", 1);
+            beliefs.SetState("EnemigoAlLado", 1);  //condicion necesaria para que el planificador incluta attack
         }
+
         else if (unidad.datosTropa.tipoTropa == TipoTropa.Happiny &&
             AliadoAlLado() && !unidad.yaHaAtacadoEsteTurno)
         {
             beliefs.SetState("preparadoAtacar", 1);
+            beliefs.SetState("AliadoAlLado", 1);
         }
+
         else
         {
             beliefs.RemoveState("preparadoAtacar");
@@ -414,6 +509,8 @@ public class GAgent : MonoBehaviour
 
         //return false;
     }
+
+    /*
     private bool AliadoAlLado()
     {
         if (control == null ||
@@ -451,9 +548,93 @@ public class GAgent : MonoBehaviour
         }
 
         return false;
+    }*/
+
+    private bool AliadoAlLado()
+    {
+        if (unidad == null || objetivoUnidad == null ||
+            control == null || control.grid == null || control.evaluador == null)
+        {
+            return false;
+        }
+
+        if (objetivoUnidad == unidad || objetivoUnidad.esJugador != unidad.esJugador)
+            return false;
+
+        HexTile casillaActual = control.grid.ObtenerCasilla(
+            unidad.coordenadaX, unidad.coordenadaY);
+
+        return casillaActual != null &&
+               control.evaluador.DistanciaHex(casillaActual, objetivoUnidad) == 1;
     }
 
-    private bool AsignarDestino(SubGoal sg)
+
+
+    private bool PrepararCuracionPropia()
+    {
+        objetivoUnidad = null;
+        destinoActual = null;
+
+        SaludPersonaje salud = unidad.GetComponent<SaludPersonaje>();
+
+        if (salud == null || salud.vidaActual <= 0 ||
+            salud.vidaActual >= salud.vidaMaxima)
+        {
+            return false;
+        }
+
+        bool curaCoordinada = blackBoard != null && blackBoard.ReclamoDe(unidad) != null;
+
+        Debug.Log(
+            $"[Curarse] {unidad.datosTropa.nombreTropa} | " +
+            $"Vida: {salud.vidaActual}/{salud.vidaMaxima} | " +
+            $"Cura coordinada: {curaCoordinada}");
+
+        if (curaCoordinada)
+            return true;
+
+        if (salud.vidaActual >= salud.vidaMaxima * 0.5f)
+            return false;
+
+        destinoActual = control.evaluador.BuscarCuraCercana(unidad);
+
+        HexTile casillaActual = control.grid.ObtenerCasilla(
+            unidad.coordenadaX, unidad.coordenadaY);
+
+        return destinoActual != null && destinoActual != casillaActual;
+    }
+
+    private bool PrepararHuida()
+    {
+        objetivoUnidad = null;
+        destinoActual = null;
+
+        SaludPersonaje salud = unidad.GetComponent<SaludPersonaje>();
+
+        if (salud == null || salud.vidaActual <= 0 ||
+            unidad.puntosMovimientoRestantes <= 0)
+        {
+            return false;
+        }
+
+        int amenazas = control.evaluador.ContarAmenazasCercanas(unidad);
+        bool vidaBaja = salud.vidaActual <= salud.vidaMaxima * 0.35f;
+        bool dueloDesfavorable = control.evaluador.ContarAmenazasCercanas(unidad, true) > 0;
+        bool convieneHuir = dueloDesfavorable || amenazas >= 2 || (amenazas == 1 && vidaBaja);
+
+        Debug.Log(
+        $"[Huir] {unidad.datosTropa.nombreTropa} | " +
+        $"Vida: {salud.vidaActual}/{salud.vidaMaxima} | " +
+        $"Amenazas: {amenazas} | Considerar huida: {convieneHuir}");
+
+        if (convieneHuir == false)
+            return false;
+
+        destinoActual = control.evaluador.CasillaMasLejana(unidad);
+        return destinoActual != null;
+    }
+
+    private bool AsignarDestino(SubGoal sg, UnidadHex rivalObjetivo, HexTile monedaObjetivo)
     {
         if (objetivoAsignadoPorIAGlobal) return true;
         string clave = sg.sgoals.Keys.First();
@@ -465,18 +646,30 @@ public class GAgent : MonoBehaviour
         switch (clave)
         {
             case "Atacar":
-                objetivoUnidad = control.evaluador.ObtenerUnidadObjetivo(this.unidad);
+                objetivoUnidad = rivalObjetivo;
                 destinoActual = null;
 
                 return objetivoUnidad != null;
 
             case "Curarse":
-                destinoActual = control.evaluador.BuscarCuraCercana(this.unidad);
-                objetivoUnidad = null;
-                return destinoActual != null;
+
+                return PrepararCuracionPropia();
+
+            /*destinoActual = control.evaluador.BuscarCuraCercana(unidad);  //propone un sitio donde curarse
+            objetivoUnidad = null;
+
+            //si hay referencia a la blackboard y un curandero ya se ha asignado la cura de la tropa
+            if (blackBoard != null && blackBoard.ReclamoDe(unidad) != null)
+                return true;  //Devolvemos true y SearchHeal ya se encargara de la coordinacion 
+
+            //guardamos donde se encuentra la tropa actualmente
+            HexTile casillaActual = control.grid.ObtenerCasilla( unidad.coordenadaX, unidad.coordenadaY);
+
+            //para evitar que si ya se ha curado se quede en la misma casilla en el siguiente turno para curarse otra vez
+            return destinoActual != null && destinoActual != casillaActual;*/
 
             case "ConseguirMonedas":
-                destinoActual = control.evaluador.ObtenerMonedaObjetivo(this.unidad);
+                destinoActual = monedaObjetivo;
                 objetivoUnidad = null;
                 return true;  //para que el goap pueda tener en cuenta staystill aunque el evaluador no encuentre una moneda disponible
 
@@ -487,12 +680,16 @@ public class GAgent : MonoBehaviour
                 return objetivoUnidad != null;
 
             case "Huir":
-                destinoActual = control.evaluador.CasillaMasLejana(control.evaluador.ObtenerUnidadObjetivo(this.unidad));
-                objetivoUnidad = null;
-                Debug.Log("asignar destino: " + (destinoActual != null));
-                return destinoActual != null;
 
-            case "Curar":
+                return PrepararHuida();
+
+            /*destinoActual = control.evaluador.CasillaMasLejana(unidad);
+            objetivoUnidad = null;
+
+            Debug.Log("asignar destino: " + (destinoActual != null));
+            return destinoActual != null;*/
+
+            case "Curar":  //bloque de happiny porque atiende a un aliado
                 objetivoUnidad = control.evaluador.ObtenerAliadoCurar(this.unidad);
                 destinoActual = null;
                 return objetivoUnidad != null;

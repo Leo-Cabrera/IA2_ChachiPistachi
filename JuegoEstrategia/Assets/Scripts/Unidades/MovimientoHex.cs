@@ -225,7 +225,7 @@ public class MovimientoHex : MonoBehaviour
         return ruta;
     }
 
-    private bool UsaLimitesPorTerreno(DatosTropa tropa)
+    public bool UsaLimitesPorTerreno(DatosTropa tropa)
     {
         if (tropa == null) return false;
 

@@ -190,6 +190,7 @@ public class Farming : GAction
             agent.destinoActual.coordenadaY + ")."
         );
 
+        /*
         for (int i = 1; i < ruta.Count; i++)
         {
             if (unidad.puntosMovimientoRestantes <= 0)
@@ -232,7 +233,9 @@ public class Farming : GAction
 
                 break;
             }
-        }
+        }*/
+
+        yield return StartCoroutine(control.MoverRutaGOAP(unidad, ruta));
 
         yield return new WaitForSeconds(base.duration);
 

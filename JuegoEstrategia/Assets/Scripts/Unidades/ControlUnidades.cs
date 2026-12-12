@@ -273,7 +273,9 @@ public class ControlUnidades : MonoBehaviour
     {
         //solo podemos evolucionar una tropa propia seleccionada, que no se este moviendo durante nuestro turno, no durante el de la IA
         if (!GameManager.instance.TurnoJugador() || movimientoEnCurso ||
-            !unidadSeleccionada || unidadActual == null || !unidadActual.esJugador)
+            !unidadSeleccionada || unidadActual == null || !unidadActual.esJugador ||
+            unidadActual.yaSeHaMovido || unidadActual.seHaDesplazadoEsteTurno ||
+            unidadActual.yaHaAtacadoEsteTurno)
         {
             return;
         }
@@ -526,6 +528,50 @@ public class ControlUnidades : MonoBehaviour
             return int.MaxValue;
 
         return Mathf.Max(1, Mathf.CeilToInt(coste));
+    }
+
+    public IEnumerator MoverRutaGOAP(UnidadHex unidad, List<HexTile> ruta)
+    {
+        MovimientoHex movimiento = GetComponent<MovimientoHex>();
+
+        if (movimiento == null || unidad == null || ruta == null ||
+            ruta.Count <= 1 || unidad.puntosMovimientoRestantes <= 0)
+        {
+            yield break;
+        }
+
+        if (movimiento.UsaLimitesPorTerreno(unidad.datosTropa))
+        {
+            Dictionary<HexTile, float> alcanzables =
+                movimiento.CalcularCasillasAlcanzables(
+                    unidad, unidad.puntosMovimientoRestantes);
+
+            for (int i = ruta.Count - 1; i >= 1; i--)
+            {
+                HexTile destino = ruta[i];
+
+                if (destino == null || !alcanzables.ContainsKey(destino))
+                    continue;
+
+                movimientoEnCurso = true;
+                yield return StartCoroutine(MoverUnidad(unidad, destino));
+                break;
+            }
+        }
+        else
+        {
+            for (int i = 1; i < ruta.Count; i++)
+            {
+                HexTile destino = ruta[i];
+                int coste = ObtenerCosteMovimiento(unidad, destino);
+
+                if (coste == int.MaxValue || coste > unidad.puntosMovimientoRestantes)
+                    break;
+
+                movimientoEnCurso = true;
+                yield return StartCoroutine(MoverUnidad(unidad, destino));
+            }
+        }
     }
 
    public IEnumerator MoverUnidad(UnidadHex unidad, HexTile destino)
@@ -922,8 +968,11 @@ public class ControlUnidades : MonoBehaviour
         if (atacante.esJugador == objetivo.esJugador)
             return false;
 
-        if (atacante.yaHaAtacadoEsteTurno)
+        if (atacante.yaHaAtacadoEsteTurno ||
+            (atacante.yaSeHaMovido && !atacante.seHaDesplazadoEsteTurno))
+        {
             return false;
+        }
 
         SaludPersonaje saludObjetivo = objetivo.GetComponent<SaludPersonaje>();
 
@@ -970,9 +1019,26 @@ public class ControlUnidades : MonoBehaviour
         return true;
     }
 
-    
-    
-    private int CalcularDañoAtaque(UnidadHex atacante, UnidadHex objetivo)
+    //lo vamos a usar para ver si la ia tiene ventaja de tipo frente al rival
+    public bool TieneVentajaTipo(TipoTropa atacante, TipoTropa objetivo)
+    {
+        switch (atacante)  //por ejemplo el atacante es turtwig
+        {
+            case TipoTropa.Fennekin:  //saqui no entra porque atacante no es fennekin
+                return objetivo == TipoTropa.Turtwig;
+
+            case TipoTropa.Turtwig:  //entra aqui
+                return objetivo == TipoTropa.Oshawott;  //si el objetivo es osahowtt devuelve true porque tiene ventaja, sino false
+
+            case TipoTropa.Oshawott:
+                return objetivo == TipoTropa.Fennekin;
+
+            default:
+                return false;  //si fuese timburr porque ninguno entra en su tipo 
+        }
+    }
+
+    public int CalcularDañoAtaque(UnidadHex atacante, UnidadHex objetivo)
     {
         if (atacante.datosTropa.tipoTropa == TipoTropa.Happiny)
             return 0;
@@ -985,6 +1051,7 @@ public class ControlUnidades : MonoBehaviour
         int dañoVentaja = 15 + (nivel * 5);
         int dañoDesventaja = 5 + (nivel * 5);
 
+        /*comentamos todo esto porque para que sea mas sencillo hemos creado el metodo de ver si el tipo da o no ventaja
         bool tieneVentaja = false;
         bool tieneDesventaja = false;
 
@@ -1021,7 +1088,23 @@ public class ControlUnidades : MonoBehaviour
         if (tieneDesventaja)
             return dañoDesventaja;
 
-        return dañoNormal;
+        return dañoNormal;*/
+
+
+        //nos guardamos los datos de atacante y objetivo
+        TipoTropa tipoAtacante = atacante.datosTropa.tipoTropa;
+        TipoTropa tipoObjetivo = objetivo.datosTropa.tipoTropa;
+
+        if (tipoAtacante == TipoTropa.Timbur)  //si es timburr como no tiene ventaja y ataca a todo igual hacemos el calculo de fuerza
+            return Mathf.RoundToInt(dañoNormal * 1.4f);
+
+        if (TieneVentajaTipo(tipoAtacante, tipoObjetivo))  //si la ia tiene ventaja sobre el rival atacamos con el daño amplificado
+            return dañoVentaja;
+
+        if (TieneVentajaTipo(tipoObjetivo, tipoAtacante)) //si el rival tiene ventaja sobre nosotros aplicamos menor daño
+            return dañoDesventaja;
+
+        return dañoNormal;  //si ambas devuelven false, pues aplicariamos daño normal sin mejorar ni nada
     }
 
 
@@ -1087,8 +1170,8 @@ public class ControlUnidades : MonoBehaviour
             ControladorVida.Instancia.DeseleccionarPersonaje();
     }
 
-
-    private bool PuedeAtacarObjetivo( UnidadHex atacante, UnidadHex objetivo)
+    //lo cambio a public para que gagent tambien pueda usar este metodo
+    public bool PuedeAtacarObjetivo( UnidadHex atacante, UnidadHex objetivo)
     {
         if (atacante == null || objetivo == null)
             return false;
@@ -1096,8 +1179,11 @@ public class ControlUnidades : MonoBehaviour
         if (atacante.esJugador == objetivo.esJugador)
             return false;
 
-        if (atacante.yaHaAtacadoEsteTurno)
+        if (atacante.yaHaAtacadoEsteTurno ||
+            (atacante.yaSeHaMovido && !atacante.seHaDesplazadoEsteTurno))
+        {
             return false;
+        }
 
         if (atacante.datosTropa == null ||
             objetivo.datosTropa == null)

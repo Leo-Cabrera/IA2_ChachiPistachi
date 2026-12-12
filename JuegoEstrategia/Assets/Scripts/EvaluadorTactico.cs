@@ -18,12 +18,8 @@ public class EvaluadorTactico : MonoBehaviour
     [Header("Debug")]
     public bool debugCostes = false;
 
-    private Blackboard blackBoard;
-
-    private void Awake()
-    {
-        blackBoard = Blackboard.Instancia;
-    }
+    //para que cada vez que el evaluador lea blackBoard, consulte que instancia esta disponible en ese momento
+    private Blackboard blackBoard => Blackboard.Instancia;  
 
 
 
@@ -192,6 +188,123 @@ public class EvaluadorTactico : MonoBehaviour
         return ruta;
     }
 
+    public bool ConvieneEnfrentarse(UnidadHex unidad, UnidadHex rival, bool golpeInmediato)
+    {
+        ControlUnidades control = ControlUnidades.instance;
+
+        if (control == null || unidad == null || rival == null ||
+            unidad.datosTropa == null || rival.datosTropa == null ||
+            unidad.esJugador == rival.esJugador)
+        {
+            return false;
+        }
+
+        SaludPersonaje saludPropia = unidad.GetComponent<SaludPersonaje>();
+        SaludPersonaje saludRival = rival.GetComponent<SaludPersonaje>();
+
+        if (saludPropia == null || saludRival == null ||
+            saludPropia.vidaActual <= 0 || saludRival.vidaActual <= 0)
+        {
+            return false;
+        }
+
+        int dañoPropio = control.CalcularDañoAtaque(unidad, rival);
+        int dañoRival = control.CalcularDañoAtaque(rival, unidad);
+
+        if (dañoPropio <= 0)
+            return false;
+
+        if (dañoRival <= 0)
+            return true;
+
+        int golpesParaGanar = Mathf.CeilToInt(saludRival.vidaActual / (float)dañoPropio);
+        int golpesParaPerder = Mathf.CeilToInt(saludPropia.vidaActual / (float)dañoRival);
+
+        if (golpeInmediato)
+            return golpesParaGanar <= golpesParaPerder;
+
+        return golpesParaGanar < golpesParaPerder;
+    }
+
+    //busca entre los rivales visibles, comprueba la ventaja de tipo y se queda con el rival con desventaja y ruta mas barata hasta el
+    public UnidadHex BuscarAtaqueFavorableEsteTurno(UnidadHex unidad)
+    {
+        ControlUnidades control = ControlUnidades.instance;  //para consultar la ventaja de tipo y el coste de movimiento
+
+        if (control == null || blackBoard == null || unidad == null || unidad.datosTropa == null ||
+            unidad.yaHaAtacadoEsteTurno || unidad.puntosMovimientoRestantes <= 0)
+        {
+            return null;  //si ocurre algo de esto devolvemos null porque no seria favorable ni posible, se acaba la busqueda
+        }
+
+        UnidadHex mejorRival = null;  //porque al inicio no tenemos candidato para ver a por cual renta ir
+        int menorCoste = int.MaxValue;  //para que asi el primero que consiga  coste se meta en esta variable
+
+        foreach (var enemigo in blackBoard.EnemigosConocidos())  //enemigo es la del blackboard, de los rivales que tenemos guardados
+        {
+            UnidadHex rival = enemigo.unidad;  //guardamos ese enemigo con la referencia del tablero
+
+            if (!enemigo.visibleAhora || rival == null || rival.esJugador == unidad.esJugador || 
+                rival.datosTropa == null)  //si no es visible en el turno, si no hay rival, si las dos tropas son del mismo bando o si no tenemos datos
+            {
+                continue;  //pasamos a comprobar la siguiente tropa porque esta ya no nos sirve
+            }
+
+            if (ConvieneEnfrentarse(unidad, rival, false) == false ||
+                blackBoard.AtaqueSaturado(rival, unidad))
+            {
+                continue;
+            }
+
+            /*
+            //si no tiene ventaja sobre el rival, o no puede asignarse ese rival porque ya esta asignado a otros
+            if (control.TieneVentajaTipo(unidad.datosTropa.tipoTropa, rival.datosTropa.tipoTropa) == false ||
+                blackBoard.AtaqueSaturado(rival, unidad))
+            {
+                continue;  //cambiamos de rival a comprobar
+            }*/
+
+            SaludPersonaje salud = rival.GetComponent<SaludPersonaje>();  //guardamos la salud del rival que ha superado los ifs anteriores
+
+            if (salud == null || salud.vidaActual <= 0)  //si hay algun problema con la slaud de ese personaje cambiamos
+                continue;
+
+            List<HexTile> ruta = RutaHaciaUnidad(unidad, rival);  //guardamos el camino hascia una casilla vecina al rival
+
+            if (ruta == null || ruta.Count <= 1)   //si no hay ruta o es que no requiere movimientos
+                continue;
+
+            int movimientoRestante = unidad.puntosMovimientoRestantes;  //para una ruta que si hay movimiento guardamos los puntos
+
+            //cada vuelta simula entrar en la siguiente casilla y resta lo que cuesta ese terreno, asi vemos su rentabilidad
+            for (int i = 1; i < ruta.Count; i++) 
+            {
+                int coste = control.ObtenerCosteMovimiento(unidad, ruta[i]);
+
+                if (coste > movimientoRestante)  //si supera los movimientos esperados
+                {
+                    movimientoRestante = -1;  //ponemos esto para marcar que la ruta no cabe 
+                    break;  //salimos del bucle for
+                }
+
+                movimientoRestante -= coste;  //si no sale gurdamos el movimiento restante
+            }
+
+            if (movimientoRestante < 0) //si el movimiento que quedara fuera menor de 0, la ruta no se puede hacer
+                continue;  //vamos a otro rival
+
+            int costeRuta = unidad.puntosMovimientoRestantes - movimientoRestante;  //calculamos cuanto costaria esa ruta
+
+            if (costeRuta < menorCoste)  //asi podemos luego guardar cual es la ruta mas barata si ha encontrado varios rivales que cumplen requisitos
+            {
+                menorCoste = costeRuta;
+                mejorRival = rival;
+            }
+        }
+
+        return mejorRival;  //devolvemos el rival que haya ganado
+    }
+
     public UnidadHex ObtenerUnidadObjetivo(UnidadHex enemigo)
     {
         UnidadHex elegido = BuscarObjetivo(enemigo, ignorarSaturados: false);
@@ -202,6 +315,9 @@ public class EvaluadorTactico : MonoBehaviour
 
     private UnidadHex BuscarObjetivo(UnidadHex enemigo, bool ignorarSaturados)
     {
+        if (blackBoard == null)  //para evitar que el codigo intente usar una referencia vacia
+            return null;
+
         List<UnidadHex> objetivos = blackBoard.UnidadesConocidas();
 
         if (enemigo == null ||
@@ -220,6 +336,10 @@ public class EvaluadorTactico : MonoBehaviour
         {
             if (objetivo == null || !objetivo.esJugador)
                 continue;
+
+            if (ConvieneEnfrentarse(enemigo, objetivo, false) == false)
+                continue;
+
             if (!ignorarSaturados && blackBoard != null &&
                 blackBoard.AtaqueSaturado(objetivo, enemigo)) continue;
 
@@ -521,6 +641,50 @@ public class EvaluadorTactico : MonoBehaviour
             total += c;
         }
         return total;
+    }
+
+    public int ContarAmenazasCercanas(UnidadHex unidad, bool soloDesfavorables = false)
+    {
+        if (unidad == null || grid == null || blackBoard == null)
+            return 0;
+
+        HexTile casillaActual = grid.ObtenerCasilla(
+            unidad.coordenadaX, unidad.coordenadaY);
+
+        if (casillaActual == null)
+            return 0;
+
+        int amenazas = 0;
+
+        foreach (var enemigo in blackBoard.EnemigosConocidos())
+        {
+            UnidadHex rival = enemigo.unidad;
+
+            if (!enemigo.visibleAhora || rival == null ||
+                rival.esJugador == unidad.esJugador || rival.datosTropa == null ||
+                rival.datosTropa.tipoTropa == TipoTropa.Happiny)
+            {
+                continue;
+            }
+
+            SaludPersonaje salud = rival.GetComponent<SaludPersonaje>();
+
+            if (salud != null && salud.vidaActual > 0 &&
+                DistanciaHex(casillaActual, rival) <= 2 &&
+                (!soloDesfavorables || !ConvieneEnfrentarse(unidad, rival, true)))
+            {
+                amenazas++;
+            }
+
+            /*
+            if (salud != null && salud.vidaActual > 0 &&
+                DistanciaHex(casillaActual, rival) <= 2)
+            {
+                amenazas++;
+            }*/
+        }
+
+        return amenazas;
     }
 
     public HexTile CasillaMasLejana(UnidadHex enemigo)
@@ -908,7 +1072,40 @@ public class EvaluadorTactico : MonoBehaviour
         //devolvemos si renta moverse o no. EJ: si la moneda cuesta 5 y tarda 3 turnos donde cobra 1 moneda por turno -> 5-3 = 2, consigue más moviendose
     }
 
-    //lo usamos para saber si segui una ruta, cuantas monedas de mas o de menos se ganarian en comparacion con quedarse quieto
+    public int TurnosParaRecorrer(UnidadHex unidad, List<HexTile> ruta)
+    {
+        ControlUnidades control = ControlUnidades.instance;
+
+        if (control == null || unidad == null || unidad.datosTropa == null ||
+            ruta == null || ruta.Count == 0)
+        {
+            return int.MaxValue;
+        }
+
+        int turnos = 1;
+        int presupuesto = unidad.puntosMovimientoMaximos;
+        int restantes = unidad.puntosMovimientoRestantes;
+
+        for (int i = 1; i < ruta.Count; i++)
+        {
+            int coste = control.ObtenerCosteMovimiento(unidad, ruta[i]);
+
+            if (coste == int.MaxValue || coste > presupuesto)
+                return int.MaxValue;
+
+            if (coste > restantes)
+            {
+                turnos++;
+                restantes = presupuesto;
+            }
+
+            restantes -= coste;
+        }
+
+        return turnos;
+    }
+
+    /*lo usamos para saber si segui una ruta, cuantas monedas de mas o de menos se ganarian en comparacion con quedarse quieto
     //recibe la unidad que valora el viaje, la lista de casillas del camino, el mobjeto moneda que leemos su valor
     public int VentajaRutaMoneda(UnidadHex unidad, List<HexTile> ruta, Moneda moneda)
     {
@@ -947,11 +1144,33 @@ public class EvaluadorTactico : MonoBehaviour
 
         //usamos el metodo de antes para comparar el valor de la moneda con lo que se ganaria quedandose quieto
         return VentajaMoneda(moneda.valor, turnos, recompensa);
+    }*/
+
+    //probamos otra manera de ver si recibimos ventaja o no
+    public int VentajaRutaMoneda(UnidadHex unidad, List<HexTile> ruta, Moneda moneda)
+    {
+        if (unidad == null || unidad.datosTropa == null ||
+            moneda == null || ruta == null || ruta.Count <= 1)
+        {
+            return 0;
+        }
+
+        ControlUnidades control = ControlUnidades.instance;
+        if (control == null ||
+            control.ObtenerCosteMovimiento(unidad, ruta[1]) > unidad.puntosMovimientoRestantes)
+        {
+            return 0;
+        }
+
+        int turnos = TurnosParaRecorrer(unidad, ruta);
+        if (turnos == int.MaxValue)
+            return 0;
+
+        int recompensa = Mathf.Clamp(unidad.datosTropa.nivel, 0, 2) + 1;
+        return VentajaMoneda(moneda.valor, turnos, recompensa);
     }
 
-    public List<HexTile> ElegirRutaHaciaMoneda(
-        UnidadHex unidad,
-        out HexTile monedaObjetivo)
+    public List<HexTile> ElegirRutaHaciaMoneda(UnidadHex unidad, out HexTile monedaObjetivo)
     {
         monedaObjetivo = null;
 

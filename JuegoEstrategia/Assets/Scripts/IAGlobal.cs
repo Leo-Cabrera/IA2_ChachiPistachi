@@ -299,7 +299,7 @@ public class IAGlobal : MonoBehaviour
     //necesitamos este metodo para conectar nuestra fsm global con el goap de cada tropa, usaremos prioridades dinamicas
     //cada tropa tiene una una prioridad fija, pero queremos que se adapte segun como vaya la partida teniendo en cuenta tambien sus preferencias
     //llamaremos a este metodo desde gagent, recibimos que quiere hacer la tropa y su prioridad original de hacer eso
-    public int Prioridad(string objetivo, int prioridadBase)
+    public int Prioridad(string objetivo, int prioridadBase, bool ataqueInmediato, bool priorizarMoneda)
     {
         //vamos a consultar el estado actual de la ia global
         switch (estado)
@@ -313,8 +313,11 @@ public class IAGlobal : MonoBehaviour
 
             case Estado.Ataque:  //si estamos en el estado de ataque
 
-                if (objetivo == "Atacar") //comprobamos este objetivo
+                if (objetivo == "Atacar" && ataqueInmediato) //comprobamos este objetivo
                     return prioridadBase + 6;  //le damos importancia a atacar, el goap sera quien se encargue de elaborar un plan de atque
+
+                if (objetivo == "ConseguirMonedas" && priorizarMoneda) //si estando en ataque a otra tropa le renta mas conseguir moneda en vez de atacar
+                    return prioridadBase + 4;  //le sumamos la prioridad para que pueda pasar de atacar
 
                 break;  //salimos del switch
 

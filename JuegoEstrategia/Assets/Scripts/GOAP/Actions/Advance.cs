@@ -81,30 +81,7 @@ public class Advance : GAction
             yield break;
         }
 
-        for (int i = 1; i < ruta.Count; i++)
-        {
-            if (base.unidad.puntosMovimientoRestantes <= 0)
-                break;
-
-            int coste = control.ObtenerCosteMovimiento(
-                base.unidad,
-                ruta[i]
-            );
-
-            if (coste == int.MaxValue ||
-                coste > base.unidad.puntosMovimientoRestantes)
-            {
-                break;
-            }
-
-            control.movimientoEnCurso = true;
-
-            yield return StartCoroutine(
-                control.MoverUnidad(base.unidad, ruta[i])
-            );
-        }
-
-        
+        yield return StartCoroutine(control.MoverRutaGOAP(unidad, ruta));
 
         Debug.Log(
             base.unidad.datosTropa.nombreTropa +

@@ -72,10 +72,17 @@ public class SaludPersonaje : MonoBehaviour
         if (vidaActual == 0)
         {
             Debug.Log(gameObject.name + " ha sido derrotado.");
-            Blackboard.Instancia.SanearReclamos();
-            if(this.GAgent != null)
+            Blackboard blackBoard = Blackboard.Instancia;
+
+            if (blackBoard != null)
             {
-                Blackboard.Instancia.LiberarObjetivo(this.GAgent.unidad);
+                blackBoard.SanearReclamos();
+
+                GAgent agente = GetComponent<GAgent>();
+                if (agente != null)
+                {
+                    blackBoard.LiberarObjetivo(agente.unidad);
+                }
             }
             EfectoMuerte();
         }

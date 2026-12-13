@@ -76,6 +76,7 @@ public class Flee : GAction
             yield break;
         }
 
+        /*
         for (int i = 1; i < ruta.Count; i++)
         {
             if (base.unidad.puntosMovimientoRestantes <= 0)
@@ -97,9 +98,9 @@ public class Flee : GAction
             yield return StartCoroutine(
                 control.MoverUnidad(base.unidad, ruta[i])
             );
-        }
+        }*/
 
-
+        yield return StartCoroutine(control.MoverRutaGOAP(unidad, ruta));
 
         finished = true;
     }

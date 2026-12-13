@@ -70,7 +70,7 @@ public class ControlUnidades : MonoBehaviour
 
     public GameObject musicaManager;
 
-    private const int CosteEvolucion = 5;
+    public const int CosteEvolucion = 5;
 
 
     private void Awake()

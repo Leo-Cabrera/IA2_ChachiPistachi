@@ -238,7 +238,13 @@ public class EvaluadorTactico : MonoBehaviour
         }
 
         UnidadHex mejorRival = null;  //porque al inicio no tenemos candidato para ver a por cual renta ir
-        int menorCoste = int.MaxValue;  //para que asi el primero que consiga  coste se meta en esta variable
+        float menorCoste = float.MaxValue;  //para que asi el primero que consiga  coste se meta en esta variable
+
+        bool usaLimites = movimiento.UsaLimitesPorTerreno(unidad.datosTropa);
+
+        Dictionary<HexTile, float> alcanzables = usaLimites
+            ? movimiento.CalcularCasillasAlcanzables(unidad, unidad.puntosMovimientoRestantes)
+            : null;
 
         foreach (var enemigo in blackBoard.EnemigosConocidos())  //enemigo es la del blackboard, de los rivales que tenemos guardados
         {
@@ -274,26 +280,39 @@ public class EvaluadorTactico : MonoBehaviour
             if (ruta == null || ruta.Count <= 1)   //si no hay ruta o es que no requiere movimientos
                 continue;
 
-            int movimientoRestante = unidad.puntosMovimientoRestantes;  //para una ruta que si hay movimiento guardamos los puntos
+            float costeRuta;
 
-            //cada vuelta simula entrar en la siguiente casilla y resta lo que cuesta ese terreno, asi vemos su rentabilidad
-            for (int i = 1; i < ruta.Count; i++) 
+            if (usaLimites)
             {
-                int coste = control.ObtenerCosteMovimiento(unidad, ruta[i]);
+                HexTile casillaAtaque = ruta[ruta.Count - 1];
 
-                if (coste > movimientoRestante)  //si supera los movimientos esperados
-                {
-                    movimientoRestante = -1;  //ponemos esto para marcar que la ruta no cabe 
-                    break;  //salimos del bucle for
-                }
-
-                movimientoRestante -= coste;  //si no sale gurdamos el movimiento restante
+                if (!alcanzables.TryGetValue(casillaAtaque, out costeRuta))
+                    continue;
             }
 
-            if (movimientoRestante < 0) //si el movimiento que quedara fuera menor de 0, la ruta no se puede hacer
-                continue;  //vamos a otro rival
+            else
+            {
+                int movimientoRestante = unidad.puntosMovimientoRestantes;  //para una ruta que si hay movimiento guardamos los puntos
 
-            int costeRuta = unidad.puntosMovimientoRestantes - movimientoRestante;  //calculamos cuanto costaria esa ruta
+                //cada vuelta simula entrar en la siguiente casilla y resta lo que cuesta ese terreno, asi vemos su rentabilidad
+                for (int i = 1; i < ruta.Count; i++)
+                {
+                    int coste = control.ObtenerCosteMovimiento(unidad, ruta[i]);
+
+                    if (coste > movimientoRestante)  //si supera los movimientos esperados
+                    {
+                        movimientoRestante = -1;  //ponemos esto para marcar que la ruta no cabe 
+                        break;  //salimos del bucle for
+                    }
+
+                    movimientoRestante -= coste;  //si no sale gurdamos el movimiento restante
+                }
+
+                if (movimientoRestante < 0) //si el movimiento que quedara fuera menor de 0, la ruta no se puede hacer
+                    continue;  //vamos a otro rival
+
+                costeRuta = unidad.puntosMovimientoRestantes - movimientoRestante;  //calculamos cuanto costaria esa ruta
+            }
 
             if (costeRuta < menorCoste)  //asi podemos luego guardar cual es la ruta mas barata si ha encontrado varios rivales que cumplen requisitos
             {

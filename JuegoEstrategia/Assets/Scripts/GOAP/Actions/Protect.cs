@@ -107,6 +107,7 @@ public class Protect : GAction
             yield break;
         }
 
+        /*
         for (int i = 1; i < ruta.Count; i++)
         {
             if (base.unidad.puntosMovimientoRestantes <= 0)
@@ -128,7 +129,9 @@ public class Protect : GAction
             yield return StartCoroutine(
                 control.MoverUnidad(base.unidad, ruta[i])
             );
-        }
+        }*/
+
+        yield return StartCoroutine(control.MoverRutaGOAP(unidad, ruta));
 
         Debug.Log(base.unidad.datosTropa.nombreTropa + " Ha ido a proteger");
 

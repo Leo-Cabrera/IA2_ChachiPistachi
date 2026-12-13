@@ -265,9 +265,30 @@ public class GAgent : MonoBehaviour
         return null;  //si no hay ninguno al que pueda atacar el evaluador haria sus cosas y podria encontrar a uno para acercarse 
     }
 
-    //necesitamos este metodo aqui para que el goap conozca la posible nueva prioridad del objetivo de la tropa (atacar...)
-    private int ObtenerPrioridad(SubGoal objetivo, bool ataqueInmediato, bool priorizarMoneda)
+    private bool EsperarParaEvolucionar()
     {
+        if (control.gestorMonedas == null || unidad.datosTropa.nivel >= 2)
+            return false;
+
+        int saldo = control.gestorMonedas.ObtenerMonedas(unidad.esJugador);
+        int faltan = ControlUnidades.CosteEvolucion - saldo;
+        int recompensa = unidad.datosTropa.nivel + 1;
+
+        if (faltan <= 0 || faltan > recompensa)
+            return false;
+
+        bool otraTropaYaEspera = control.tropasEnemigas.Any(aliada =>
+            aliada != null && aliada != unidad && aliada.PuedeRecibirRecompensaStayStill());
+
+        return !otraTropaYaEspera && control.evaluador.CalcularDañoPrevisto(unidad) == 0;
+    }
+
+    //necesitamos este metodo aqui para que el goap conozca la posible nueva prioridad del objetivo de la tropa (atacar...)
+    private int ObtenerPrioridad(SubGoal objetivo, bool ataqueInmediato, bool priorizarMoneda, int? prioridadEspera)
+    {
+        if (prioridadEspera.HasValue && objetivo.sgoals.ContainsKey("ConseguirMonedas"))
+            return prioridadEspera.Value;
+
         int prioridadBase = goals[objetivo];  //obtenemos la prioridad inicial que tiene la tropa en ese objetivo (atacar->prioridad 5)
 
         if (objetivo.sgoals.ContainsKey("Huir") &&
@@ -313,7 +334,7 @@ public class GAgent : MonoBehaviour
         bool tieneObjetivoAtacar = goals.Keys.Any(g => g.sgoals.ContainsKey("Atacar"));
 
         UnidadHex rivalObjetivo = null;
-        bool ataqueInmediato = false;
+        /*bool ataqueInmediato = false;
 
         if (tieneObjetivoAtacar)
         {
@@ -323,6 +344,17 @@ public class GAgent : MonoBehaviour
             rivalObjetivo = rivalObjetivo
                 ?? evaluador.BuscarAtaqueFavorableEsteTurno(unidad)
                 ?? evaluador.ObtenerUnidadObjetivo(unidad);
+        }*/
+
+        bool ataqueEsteTurno = false;
+
+        if (tieneObjetivoAtacar)
+        {
+            UnidadHex rivalEsteTurno = BuscarAtaqueInmediato()
+                ?? evaluador.BuscarAtaqueFavorableEsteTurno(unidad);
+
+            ataqueEsteTurno = rivalEsteTurno != null;
+            rivalObjetivo = rivalEsteTurno ?? evaluador.ObtenerUnidadObjetivo(unidad);
         }
 
         List<HexTile> rutaMoneda = evaluador.ElegirRutaHaciaMoneda(
@@ -330,7 +362,7 @@ public class GAgent : MonoBehaviour
 
         bool priorizarMoneda = false;
 
-        if (tieneObjetivoAtacar && !ataqueInmediato && monedaObjetivo != null)
+        if (tieneObjetivoAtacar && !ataqueEsteTurno && monedaObjetivo != null)
         {
             int turnosMoneda = evaluador.TurnosParaRecorrer(unidad, rutaMoneda);
             int turnosAtaque = rivalObjetivo == null
@@ -341,10 +373,17 @@ public class GAgent : MonoBehaviour
             priorizarMoneda = turnosMoneda < turnosAtaque;
         }
 
+        int? prioridadEspera = null;
+
+        if (tieneObjetivoAtacar && monedaObjetivo == null)
+        {
+            prioridadEspera = !ataqueEsteTurno && EsperarParaEvolucionar() ? 3 : -1;
+        }
+
         // Conservamos las prioridades de cada tropa.
         // Solo aleatorizamos los objetivos con igual prioridad.
         List<SubGoal> availableGoals = goals.Keys
-            .OrderByDescending(g => ObtenerPrioridad(g, ataqueInmediato, priorizarMoneda)) //ahora por cada objetivo se llama a obtener prioridad para consultar la estrategia de la fsm
+            .OrderByDescending(g => ObtenerPrioridad(g, ataqueEsteTurno, priorizarMoneda, prioridadEspera)) //ahora por cada objetivo se llama a obtener prioridad para consultar la estrategia de la fsm
             .ThenBy(g => Random.value)
             .ToList();
 
@@ -400,7 +439,7 @@ public class GAgent : MonoBehaviour
 
                 currentGoal = sg;
 
-                Debug.Log("[IA] " + unidad.datosTropa.nombreTropa + " elige " + nombreObjetivo +  " con prioridad " + ObtenerPrioridad(sg, ataqueInmediato, priorizarMoneda));
+                Debug.Log("[IA] " + unidad.datosTropa.nombreTropa + " elige " + nombreObjetivo +  " con prioridad " + ObtenerPrioridad(sg, ataqueEsteTurno, priorizarMoneda, prioridadEspera));
 
                 break;
             }

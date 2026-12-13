@@ -131,6 +131,7 @@ public class Patrullar : GAction
             destino.coordenadaY + ")."
         );
 
+        /*
         // Recorrer la ruta casilla por casilla.
         for (int i = 1; i < ruta.Count; i++)
         {
@@ -165,7 +166,9 @@ public class Patrullar : GAction
             {
                 break;
             }
-        }
+        }*/
+
+        yield return StartCoroutine(control.MoverRutaGOAP(unidad, ruta));
 
         Debug.Log(
             unidad.datosTropa.nombreTropa +

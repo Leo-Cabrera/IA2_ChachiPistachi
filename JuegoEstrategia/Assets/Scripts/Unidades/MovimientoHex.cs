@@ -50,7 +50,8 @@ public class MovimientoHex : MonoBehaviour
     }
 
     // El presupuesto se pasa explícitamente: no depende de puntosMovimientoRestantes
-    public Dictionary<HexTile, float> CalcularCasillasAlcanzables(UnidadHex unidad, float presupuesto, HexTile origen = null)
+    public Dictionary<HexTile, float> CalcularCasillasAlcanzables(UnidadHex unidad, float presupuesto, HexTile origen = null,
+                                                                  UnidadHex unidadSimulada = null, HexTile destinoSimulado = null)
     {
         //origen es la casilla desde la que queremos hacer las cuentas. Si le pasamos una casilla, el calculo empieza ahi
         //si llamamos al metodo con los dos parametros de siempre, origen vale null y el if busca donde esta realmente la tropa
@@ -59,8 +60,14 @@ public class MovimientoHex : MonoBehaviour
         if (inicio == null)  //si no le hemos pasado valor a origen desde la llamada del metodo
             inicio = grid.ObtenerCasilla(unidad.coordenadaX, unidad.coordenadaY);  //buscamos la casilla donde esta la tropa
 
-        if (UsaLimitesPorTerreno(unidad.datosTropa)) 
-            return CalcularCasillasConLimites(unidad, inicio);
+        /*if (UsaLimitesPorTerreno(unidad.datosTropa)) 
+            return CalcularCasillasConLimites(unidad, inicio);*/
+
+        HashSet<HexTile> ocupadas =
+    ObtenerCasillasOcupadas(unidad, unidadSimulada, destinoSimulado);
+
+        if (UsaLimitesPorTerreno(unidad.datosTropa))
+            return CalcularCasillasConLimites(unidad, inicio, ocupadas);
 
         Dictionary<HexTile, float> alcanzables = new Dictionary<HexTile, float>();
         List<HexTile> pendientes = new List<HexTile>();
@@ -82,7 +89,8 @@ public class MovimientoHex : MonoBehaviour
             foreach (HexTile vecina in ObtenerVecinas(actual))
             {
                 if (!vecina.esTransitable) continue;
-                if (EstaOcupada(vecina, unidad)) continue;
+                //if (EstaOcupada(vecina, unidad)) continue;
+                if (ocupadas.Contains(vecina)) continue;
 
                 int coste = pesosTerreno.ObtenerCoste(unidad.datosTropa, vecina.tipoTerreno);
                 if (coste <= 0) continue;
@@ -100,6 +108,26 @@ public class MovimientoHex : MonoBehaviour
         }
 
         return alcanzables;
+    }
+
+    private HashSet<HexTile> ObtenerCasillasOcupadas(UnidadHex unidadQueSeMueve, UnidadHex unidadSimulada, HexTile destinoSimulado)
+    {
+        HashSet<HexTile> ocupadas = new HashSet<HexTile>();
+
+        foreach (UnidadHex unidad in FindObjectsByType<UnidadHex>(FindObjectsSortMode.None))
+        {
+            if (unidad == unidadQueSeMueve)
+                continue;
+
+            HexTile casilla = unidad == unidadSimulada
+                ? destinoSimulado
+                : grid.ObtenerCasilla(unidad.coordenadaX, unidad.coordenadaY);
+
+            if (casilla != null)
+                ocupadas.Add(casilla);
+        }
+
+        return ocupadas;
     }
 
     public bool EstaOcupada(HexTile casilla, UnidadHex unidadActual)
@@ -235,7 +263,7 @@ public class MovimientoHex : MonoBehaviour
     }
 
     //añadimos lo de inicio porque asi ya llegara del primer metodo calcularcasillasalcanzables
-    private Dictionary<HexTile, float> CalcularCasillasConLimites(UnidadHex unidad, HexTile inicio)
+    private Dictionary<HexTile, float> CalcularCasillasConLimites(UnidadHex unidad, HexTile inicio, HashSet<HexTile> ocupadas)
     {
         Dictionary<HexTile, float> alcanzables = new Dictionary<HexTile, float>();
         List<EstadoMovimiento> pendientes = new List<EstadoMovimiento>();
@@ -265,7 +293,7 @@ public class MovimientoHex : MonoBehaviour
 
             foreach (HexTile vecina in ObtenerVecinas(actual.casilla))
             {
-                if (!vecina.esTransitable || EstaOcupada(vecina, unidad)) continue;
+                if (!vecina.esTransitable || ocupadas.Contains(vecina)) continue;
 
                 int indice = ObtenerIndiceTerreno(vecina.tipoTerreno);
                 if (indice < 0) continue;

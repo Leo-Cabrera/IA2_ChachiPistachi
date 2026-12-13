@@ -258,6 +258,43 @@ public class IAGlobal : MonoBehaviour
         return cantidad;  //devolvemos cuantas tropas del equipo IA tienen adversarios cerca
     }
 
+    public float PuntuarEvolucion(UnidadHex unidad)
+    {
+        if (control == null || control.evaluador == null || control.grid == null ||
+            unidad == null || unidad.esJugador || !control.PuedeEvolucionar(unidad))
+        {
+            return -1f;
+        }
+
+        SaludPersonaje salud = unidad.GetComponent<SaludPersonaje>();
+        if (salud == null || salud.vidaActual <= 0 || salud.vidaMaxima <= 0)
+            return -1f;
+
+        int dañoPrevisto = control.evaluador.CalcularDañoPrevisto(unidad);
+        int vidaTrasGolpe = salud.vidaActual - dañoPrevisto;
+
+        if (vidaTrasGolpe <= 0)
+            return -1f;
+
+        HexTile casilla = control.grid.ObtenerCasilla(
+            unidad.coordenadaX, unidad.coordenadaY);
+
+        if (casilla == null)
+            return -1f;
+
+        PesosTerreno pesos = control.GetComponent<MovimientoHex>().pesosTerreno;
+        DatosTropa datos = unidad.datosTropa;
+
+        float ventajaTerreno = pesos.ObtenerAfinidad(datos, casilla.tipoTerreno) == 2
+            ? 1f
+            : 0f;
+
+        float mejoraAtaque = datos.tipoTropa == TipoTropa.Happiny ? 0f : 2f;
+        float proporcionVida = Mathf.Clamp01((float)vidaTrasGolpe / salud.vidaMaxima);
+
+        return (1f + ventajaTerreno + mejoraAtaque) * proporcionVida;
+    }
+
     public void ElegirEstado()
     {
         //calculamos la fuerza de ambos equipos

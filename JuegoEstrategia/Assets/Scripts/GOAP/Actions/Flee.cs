@@ -100,7 +100,16 @@ public class Flee : GAction
             );
         }*/
 
+        int origenX = unidad.coordenadaX;
+        int origenY = unidad.coordenadaY;
+        HexTile destinoPrevisto = ruta[ruta.Count - 1];
+
         yield return StartCoroutine(control.MoverRutaGOAP(unidad, ruta));
+
+        Debug.Log($"[HUIDA REAL] {unidad.datosTropa.nombreTropa} | " +
+          $"Origen ({origenX}, {origenY}) | " +
+          $"Previsto ({destinoPrevisto.coordenadaX}, {destinoPrevisto.coordenadaY}) | " +
+          $"Final ({unidad.coordenadaX}, {unidad.coordenadaY})");
 
         finished = true;
     }

@@ -4574,8 +4574,8 @@ MonoBehaviour:
   grid: {fileID: 1393154646}
   movimiento: {fileID: 6855827816715884499}
   moneda: {fileID: 7902657826871300533, guid: 595ff74251dae484291bcb9fbba8c8a5, type: 3}
-  monedasJugador: 12
-  monedasIA: 12
+  monedasJugador: 20
+  monedasIA: 20
   columnaMinima: 3
   columnaMaxima: 24
   filaMinima: 4

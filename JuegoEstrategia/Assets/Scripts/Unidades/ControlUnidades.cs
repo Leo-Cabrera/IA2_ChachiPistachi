@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using UnityEngine.InputSystem;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
+using System.Linq;
 
 public class ControlUnidades : MonoBehaviour
 {
@@ -955,9 +956,20 @@ public class ControlUnidades : MonoBehaviour
             
         }
 
+        List<GAgent> ordenTurno = new List<GAgent>(agentesPendientes);
+
+        if (ia != null && gestorMonedas != null &&
+            gestorMonedas.ObtenerMonedas(false) >= CosteEvolucion)
+        {
+            ordenTurno = ordenTurno
+                .OrderByDescending(agente => ia.PuntuarEvolucion(agente.GetComponent<UnidadHex>()))
+                .ToList();
+        }
+
         // Recorremos una copia para evitar errores si un agente
         // termina su turno y se elimina del HashSet original.
-        foreach (GAgent agente in new List<GAgent>(agentesPendientes))
+        //foreach (GAgent agente in new List<GAgent>(agentesPendientes))
+        foreach (GAgent agente in ordenTurno)
         {
             if (agente == null) continue;
 

@@ -226,7 +226,7 @@ MonoBehaviour:
   duration: 0
   preConditions: []
   afterEffects:
-  - key: Protect
+  - key: Proteger
     value: 1
   running: 0
   finished: 0

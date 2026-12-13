@@ -676,24 +676,28 @@ public class GAgent : MonoBehaviour
             return false;
         }
 
-        int amenazas = control.evaluador.ContarAmenazasCercanas(unidad);
-        bool vidaBaja = salud.vidaActual <= salud.vidaMaxima * 0.35f;
-        bool dueloDesfavorable = control.evaluador.ContarAmenazasCercanas(unidad, true) > 0;
-        bool convieneHuir = dueloDesfavorable || amenazas >= 2 || (amenazas == 1 && vidaBaja);
+        EvaluadorTactico evaluador = control.evaluador;
 
-        int dañoPrevisto = control.evaluador.CalcularDañoPrevisto(unidad);
+        destinoActual = evaluador.CasillaConMenosDaño(
+            unidad, out int dañoActual, out int dañoDestino);
 
-        Debug.Log(
-            $"[Huir] {unidad.datosTropa.nombreTropa} | " +
-            $"Vida: {salud.vidaActual}/{salud.vidaMaxima} | " +
-            $"Amenazas: {amenazas} | Daño previsto: {dañoPrevisto} | " +
-            $"Riesgo letal: {dañoPrevisto >= salud.vidaActual} | " +
-            $"Considerar huida: {convieneHuir}");
+        if (destinoActual != null)
+        {
+            Debug.Log($"[Huir] {unidad.datosTropa.nombreTropa} | " +
+                      $"Daño previsto: {dañoActual} -> {dañoDestino}");
+            return true;
+        }
 
-        if (convieneHuir == false)
+        if (dañoActual > 0)
             return false;
 
-        destinoActual = control.evaluador.CasillaMasLejana(unidad);
+        int amenazas = evaluador.ContarAmenazasCercanas(unidad);
+        bool vidaBaja = salud.vidaActual <= salud.vidaMaxima * 0.35f;
+        bool dueloDesfavorable = evaluador.ContarAmenazasCercanas(unidad, true) > 0;
+
+        if (dueloDesfavorable || amenazas >= 2 || (amenazas == 1 && vidaBaja))
+            destinoActual = evaluador.CasillaMasLejana(unidad);
+
         return destinoActual != null;
     }
 
@@ -711,7 +715,9 @@ public class GAgent : MonoBehaviour
             case "Evolucionar":
                 objetivoUnidad = null;
                 destinoActual = null;
-                return control.PuedeEvolucionar(unidad);
+                return control.ia != null
+                       ? control.ia.PuntuarEvolucion(unidad) >= 0f
+                       : control.PuedeEvolucionar(unidad);
 
             case "Atacar":
                 objetivoUnidad = rivalObjetivo;

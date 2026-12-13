@@ -662,6 +662,7 @@ public class EvaluadorTactico : MonoBehaviour
         return total;
     }
 
+    /*
     public int CalcularDañoPrevisto(UnidadHex unidad)
     {
         ControlUnidades control = ControlUnidades.instance;
@@ -709,6 +710,74 @@ public class EvaluadorTactico : MonoBehaviour
         }
 
         return dañoPrevisto;
+    }*/
+
+    public int CalcularDañoPrevisto(UnidadHex unidad)
+    {
+        if (unidad == null || grid == null)
+            return 0;
+
+        HexTile casilla = grid.ObtenerCasilla(unidad.coordenadaX, unidad.coordenadaY);
+        if (casilla == null)
+            return 0;
+
+        return CalcularDañoPorCasilla(unidad, new[] { casilla })[casilla];
+    }
+
+    private Dictionary<HexTile, int> CalcularDañoPorCasilla(
+        UnidadHex unidad, IEnumerable<HexTile> casillas)
+    {
+        Dictionary<HexTile, int> daños = new Dictionary<HexTile, int>();
+        foreach (HexTile casilla in casillas)
+            daños[casilla] = 0;
+
+        ControlUnidades control = ControlUnidades.instance;
+        if (unidad.datosTropa == null || control == null || movimiento == null ||
+            movimiento.pesosTerreno == null || blackBoard == null)
+        {
+            return daños;
+        }
+
+        foreach (var enemigo in blackBoard.EnemigosConocidos())
+        {
+            UnidadHex rival = enemigo.unidad;
+            if (!enemigo.visibleAhora || rival == null ||
+                rival.datosTropa == null || rival.esJugador == unidad.esJugador)
+            {
+                continue;
+            }
+
+            SaludPersonaje saludRival = rival.GetComponent<SaludPersonaje>();
+            if (saludRival == null || saludRival.vidaActual <= 0)
+                continue;
+
+            int daño = control.CalcularDañoAtaque(rival, unidad);
+            if (daño <= 0)
+                continue;
+
+            int presupuesto = movimiento.pesosTerreno.ObtenerPresupuesto(rival.datosTropa);
+
+            /*Dictionary<HexTile, float> alcanceRival =
+                movimiento.CalcularCasillasAlcanzables(rival, presupuesto);
+
+            foreach (HexTile casilla in casillas)
+            {
+                if (movimiento.ObtenerVecinas(casilla).Exists(alcanceRival.ContainsKey))
+                    daños[casilla] += daño;
+            }*/
+
+            foreach (HexTile casilla in casillas)
+            {
+                Dictionary<HexTile, float> alcanceRival =
+                    movimiento.CalcularCasillasAlcanzables(
+                        rival, presupuesto, unidadSimulada: unidad, destinoSimulado: casilla);
+
+                if (movimiento.ObtenerVecinas(casilla).Exists(alcanceRival.ContainsKey))
+                    daños[casilla] += daño;
+            }
+        }
+
+        return daños;
     }
 
     public int ContarAmenazasCercanas(UnidadHex unidad, bool soloDesfavorables = false)
@@ -753,6 +822,47 @@ public class EvaluadorTactico : MonoBehaviour
         }
 
         return amenazas;
+    }
+
+    public HexTile CasillaConMenosDaño(
+    UnidadHex unidad, out int dañoActual, out int dañoDestino)
+    {
+        dañoActual = 0;
+        dañoDestino = 0;
+
+        if (unidad == null || grid == null || movimiento == null)
+            return null;
+
+        HexTile origen = grid.ObtenerCasilla(unidad.coordenadaX, unidad.coordenadaY);
+        if (origen == null)
+            return null;
+
+        Dictionary<HexTile, float> alcanzables =
+            movimiento.CalcularCasillasAlcanzables(unidad, unidad.puntosMovimientoRestantes);
+
+        Dictionary<HexTile, int> daños = CalcularDañoPorCasilla(unidad, alcanzables.Keys);
+        if (!daños.TryGetValue(origen, out dañoActual))
+            return null;
+
+        dañoDestino = dañoActual;
+        HexTile mejorCasilla = null;
+        float menorCoste = float.MaxValue;
+
+        foreach (KeyValuePair<HexTile, float> candidata in alcanzables)
+        {
+            int daño = daños[candidata.Key];
+            if (daño >= dañoActual)
+                continue;
+
+            if (daño < dañoDestino || (daño == dañoDestino && candidata.Value < menorCoste))
+            {
+                mejorCasilla = candidata.Key;
+                dañoDestino = daño;
+                menorCoste = candidata.Value;
+            }
+        }
+
+        return mejorCasilla;
     }
 
     public HexTile CasillaMasLejana(UnidadHex enemigo)

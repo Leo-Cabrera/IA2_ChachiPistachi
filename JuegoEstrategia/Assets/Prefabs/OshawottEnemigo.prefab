@@ -94,7 +94,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Attack
   actionName: Attack
-  cost: 1
   duration: 0
   preConditions:
   - key: EnemigoAlLado
@@ -121,7 +120,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Advance
   actionName: Advance
-  cost: 1
   duration: 0
   preConditions: []
   afterEffects:
@@ -146,7 +144,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Approach
   actionName: Approach
-  cost: 1
   duration: 0
   preConditions: []
   afterEffects:
@@ -169,7 +166,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Farming
   actionName: Farming
-  cost: 1
   duration: 0
   preConditions: []
   afterEffects:
@@ -194,7 +190,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StayStill
   actionName: StayStill
-  cost: 1
   duration: 0
   preConditions:
   - key: turnoIntacto
@@ -221,7 +216,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Protect
   actionName: Proteger
-  cost: 1
   duration: 0
   preConditions: []
   afterEffects:
@@ -244,7 +238,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Flee
   actionName: Flee
-  cost: 1
   duration: 0
   preConditions: []
   afterEffects:
@@ -269,7 +262,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SearchHeal
   actionName: SearchHeal
-  cost: 1
   duration: 0
   preConditions: []
   afterEffects:
@@ -294,7 +286,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Patrullar
   actionName: Patrullar
-  cost: 1
   duration: 0
   preConditions: []
   afterEffects:

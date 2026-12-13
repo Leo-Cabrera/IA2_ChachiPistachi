@@ -590,13 +590,21 @@ public class ControlUnidades : MonoBehaviour
     }
 
     private bool TieneMovimientoDisponible(UnidadHex unidad, HexTile casilla)
-    {
+    { 
         if (unidad == null || casilla == null)
             return false;
 
         MovimientoHex movimiento = GetComponent<MovimientoHex>();
 
         if (movimiento == null || movimiento.pesosTerreno == null)
+            return false;
+
+        int limiteCasilla = movimiento.pesosTerreno.ObtenerLimiteTerreno(
+            unidad.datosTropa,
+            casilla.tipoTerreno
+        );
+
+        if (limiteCasilla <= 0)
             return false;
 
         List<HexTile> vecinas = movimiento.ObtenerVecinas(casilla);

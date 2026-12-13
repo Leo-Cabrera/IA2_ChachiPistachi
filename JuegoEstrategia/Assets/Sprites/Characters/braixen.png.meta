@@ -103,12 +103,12 @@ TextureImporter:
       name: braixen_0
       rect:
         serializedVersion: 2
-        x: 47
-        y: 33
-        width: 148
-        height: 174
+        x: 0
+        y: 0
+        width: 240
+        height: 240
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -125,7 +125,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 
+    spriteID: 3d49aa96f04d4334281e10a5a3a58c9c
     internalID: 0
     vertices: []
     indices: 

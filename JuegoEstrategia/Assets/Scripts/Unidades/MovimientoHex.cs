@@ -89,8 +89,8 @@ public class MovimientoHex : MonoBehaviour
             foreach (HexTile vecina in ObtenerVecinas(actual))
             {
                 if (!vecina.esTransitable) continue;
-                //if (EstaOcupada(vecina, unidad)) continue;
-                if (ocupadas.Contains(vecina)) continue;
+                if (!EstaDentroDeCamara(vecina)) continue;
+                if (EstaOcupada(vecina, unidad)) continue;
 
                 int coste = pesosTerreno.ObtenerCoste(unidad.datosTropa, vecina.tipoTerreno);
                 if (coste <= 0) continue;
@@ -293,7 +293,7 @@ public class MovimientoHex : MonoBehaviour
 
             foreach (HexTile vecina in ObtenerVecinas(actual.casilla))
             {
-                if (!vecina.esTransitable || ocupadas.Contains(vecina)) continue;
+                if (!vecina.esTransitable || EstaOcupada(vecina, unidad) || !EstaDentroDeCamara(vecina)) continue;
 
                 int indice = ObtenerIndiceTerreno(vecina.tipoTerreno);
                 if (indice < 0) continue;
@@ -362,5 +362,17 @@ public class MovimientoHex : MonoBehaviour
 
         ruta.Reverse();
         return ruta;
+    }
+
+
+    private bool EstaDentroDeCamara(HexTile casilla)
+    {
+        Vector3 posicion = Camera.main.WorldToViewportPoint(
+            casilla.transform.position
+        );
+
+        float margen = 0.05f;
+
+        return posicion.x >= margen && posicion.x <= 1 - margen && posicion.y >= margen &&  posicion.y <= 1 - margen;
     }
 }

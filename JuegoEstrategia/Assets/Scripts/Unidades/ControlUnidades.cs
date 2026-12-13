@@ -49,8 +49,12 @@ public class ControlUnidades : MonoBehaviour
     [Header("Combate")]
     public GameObject btnAtacar;
     public GameObject imgAtacar;
+    public GameObject btnCurar;
+    public GameObject imgCurar;
 
     private UnidadHex objetivoSeleccionado;
+    private UnidadHex objetivoCura;
+    private UnidadHex curanderoActual;
 
     [HideInInspector] public int turnoActual = 0;
 
@@ -72,6 +76,8 @@ public class ControlUnidades : MonoBehaviour
     public GameObject musicaManager;
 
     public const int CosteEvolucion = 5;
+    public float distanciaMinimaEnemigos = 3f;
+    public float separacionEquipo = 2f;
 
 
     private void Awake()
@@ -170,6 +176,25 @@ public class ControlUnidades : MonoBehaviour
             SaludPersonaje salud =
                 unidadPulsada.GetComponent<SaludPersonaje>();
 
+            curanderoActual = BuscarHappinyAdyacente(unidadActual);
+            if(curanderoActual != null)
+            {
+                if(PuedeCurarObjetivo(curanderoActual, unidadActual))
+                {
+                    if (btnCurar != null)
+                    {
+                        objetivoCura = unidadActual;
+                        btnCurar.GetComponent<Button>().interactable = true;
+                        btnCurar.GetComponent<Image>().raycastTarget = true;
+                        //btnCurar.SetActive(true);
+                        imgCurar.SetActive(true);
+                    }
+                    else OcultarBotonCurar();
+                }
+            }
+            
+            
+
             if (salud != null && ControladorVida.Instancia != null)
             {
                 ControladorVida.Instancia.SeleccionarPersonaje(salud);
@@ -203,7 +228,7 @@ public class ControlUnidades : MonoBehaviour
                 objetivoSeleccionado.GetComponent<GlowUnidad>()
                     ?.SetGlow(false);
             }
-
+            OcultarBotonCurar();
             objetivoSeleccionado = unidadPulsada;
 
             objetivoSeleccionado.GetComponent<GlowUnidad>()
@@ -296,6 +321,7 @@ public class ControlUnidades : MonoBehaviour
         unidadSeleccionada = false;
 
         OcultarBotonAtacar();
+        OcultarBotonCurar();
         LimpiarPuntosMovimiento();
 
         if (ControladorVida.Instancia != null)
@@ -472,6 +498,50 @@ public class ControlUnidades : MonoBehaviour
         unidadesColocadas = true;
     }
 
+    private bool EstaDentroDeZonaSegura(HexTile casilla)
+    {
+        Vector3 posicion = Camera.main.WorldToViewportPoint(casilla.transform.position);
+
+        float margen = 0.15f;
+
+        return posicion.x >= margen && posicion.x <= 1f - margen && posicion.y >= margen && posicion.y <= 1f - margen;
+    }
+
+
+    private bool EstaLejosDelJugador(UnidadHex unidad, HexTile casilla)
+    {
+        if (unidad.esJugador)
+            return true;
+
+        foreach (UnidadHex aliada in tropasJugador)
+        {
+            if (aliada != null &&
+                Vector2.Distance(aliada.transform.position, casilla.transform.position) < distanciaMinimaEnemigos)
+                return false;
+        }
+
+        return true;
+    }
+
+
+    private bool EstaSeparadaDeSuEquipo(UnidadHex unidad, HexTile casilla)
+    {
+        List<UnidadHex> equipo = unidad.esJugador ? tropasJugador : tropasEnemigas;
+
+        foreach (UnidadHex companera in equipo)
+        {
+            // Solo miramos las que ya se han colocado (las anteriores en la lista).
+            if (companera == unidad)
+                break;
+
+            if (companera != null &&
+                Vector2.Distance(companera.transform.position, casilla.transform.position) < separacionEquipo)
+                return false;
+        }
+
+        return true;
+    }
+
     private void ColocarUnidad(UnidadHex unidad)
     {
         if (unidad == null)
@@ -488,54 +558,35 @@ public class ControlUnidades : MonoBehaviour
             return;
         }
 
-        HexTile casilla = grid.ObtenerCasilla(
-            unidad.coordenadaX,
-            unidad.coordenadaY
-        );
-
-        if (casilla != null &&
-            casilla.esTransitable &&
-            !movimiento.EstaOcupada(casilla, unidad) &&
-            TieneMovimientoDisponible(unidad, casilla))
-        {
-            unidad.coordenadaX = casilla.coordenadaX;
-            unidad.coordenadaY = casilla.coordenadaY;
-            unidad.transform.position = casilla.transform.position;
-            return;
-        }
-
         HexTile[,] todasLasCasillas = grid.ObtenerTodasLasCasillas();
+        int ancho = todasLasCasillas.GetLength(0);
+        int alto = todasLasCasillas.GetLength(1);
 
-        for (int x = 0; x < todasLasCasillas.GetLength(0); x++)
+        for (int i = 0; i < alto; i++)
         {
-            for (int y = 0; y < todasLasCasillas.GetLength(1); y++)
+            // Jugador desde abajo, enemigos desde arriba.
+            int y = unidad.esJugador ? i : alto - 1 - i;
+
+            for (int x = 0; x < ancho; x++)
             {
                 HexTile candidata = todasLasCasillas[x, y];
 
-                if (candidata == null || !candidata.esTransitable)
-                    continue;
+                if (candidata == null || !candidata.esTransitable ||
+                !EstaDentroDeZonaSegura(candidata) ||
+                !EstaLejosDelJugador(unidad, candidata) ||
+                !EstaSeparadaDeSuEquipo(unidad, candidata) ||   
+                movimiento.EstaOcupada(candidata, unidad) ||
+                !TieneMovimientoDisponible(unidad, candidata))
+                continue;
 
-                if (movimiento.EstaOcupada(candidata, unidad))
-                    continue;
-
-                if (TieneMovimientoDisponible(unidad, candidata))
-                {
-                    unidad.coordenadaX = candidata.coordenadaX;
-                    unidad.coordenadaY = candidata.coordenadaY;
-                    unidad.transform.position = candidata.transform.position;
-
-                    Debug.LogWarning(
-                        unidad.name + " ha cambiado de posición inicial para poder moverse."
-                    );
-
-                    return;
-                }
+                unidad.coordenadaX = candidata.coordenadaX;
+                unidad.coordenadaY = candidata.coordenadaY;
+                unidad.transform.position = candidata.transform.position;
+                return;
             }
         }
 
-        Debug.LogError(
-            "No se ha encontrado una posición inicial con movimiento disponible para " + unidad.name
-        );
+        Debug.LogError("No se ha encontrado posición inicial para " + unidad.name);
     }
 
     private bool TieneMovimientoDisponible(UnidadHex unidad, HexTile casilla)
@@ -879,6 +930,7 @@ public class ControlUnidades : MonoBehaviour
             yield break;
         turnoActual++;
         OcultarBotonAtacar();
+        OcultarBotonCurar();
 
         //refrescar blackboard
         Blackboard.Instancia.LimpiarTurno();
@@ -1181,11 +1233,10 @@ public class ControlUnidades : MonoBehaviour
 
     public int CalcularDañoAtaque(UnidadHex atacante, UnidadHex objetivo)
     {
-        if (atacante.datosTropa.tipoTropa == TipoTropa.Happiny)
-            return 0;
-
         int nivel = atacante.datosTropa.nivel;
         int dañoBase = atacante.dañoAtaque;
+
+
 
         // Daño fijo según el nivel.
         int dañoNormal = dañoBase + (nivel * 5);
@@ -1221,6 +1272,8 @@ public class ControlUnidades : MonoBehaviour
                 else if (objetivo.datosTropa.tipoTropa == TipoTropa.Turtwig)
                     tieneDesventaja = true;
                 break;
+            case TipoTropa.Happiny:
+                return dañoNormal;
         }
 
         if (tieneVentaja)
@@ -1257,6 +1310,18 @@ public class ControlUnidades : MonoBehaviour
             btnAtacar.GetComponent<Image>().raycastTarget = false;
             //btnAtacar.SetActive(false);
             imgAtacar.SetActive(false);
+        }
+
+        objetivoSeleccionado = null;
+    }
+    private void OcultarBotonCurar()
+    {
+        if (btnCurar != null)
+        {
+            btnCurar.GetComponent<Button>().interactable = false;
+            btnCurar.GetComponent<Image>().raycastTarget = false;
+            //btnCurar.SetActive(false);
+            imgCurar.SetActive(false);
         }
 
         objetivoSeleccionado = null;
@@ -1434,4 +1499,207 @@ public class ControlUnidades : MonoBehaviour
             sonidoVictoria.Play();
         }
     }
+    public void CurarObjetivoSeleccionado()
+    {
+        Debug.Log("BOTÓN CURAR PULSADO");
+
+        if (curanderoActual == null)
+        {
+            Debug.LogError("No hay curandero seleccionado.");
+            return;
+        }
+
+        if (objetivoCura == null)
+        {
+            Debug.LogError("No hay objetivo seleccionado.");
+            return;
+        }
+
+        Debug.Log("Curandero: " + curanderoActual.name);
+        Debug.Log("Objetivo: " + objetivoCura.name);
+
+        if (!PuedeCurarObjetivo(curanderoActual, objetivoCura))
+        {
+            Debug.LogWarning("No se puede curar a este objetivo.");
+            return;
+        }
+
+        bool curaRealizada = EjecutarCuracion(
+            curanderoActual,
+            objetivoCura
+        );
+
+        if (!curaRealizada)
+        {
+            Debug.LogError("EjecutarCuracion ha devuelto false.");
+            return;
+        }
+
+        Debug.Log("¡CURACIÓN REALIZADA CORRECTAMENTE!");
+
+        objetivoCura.GetComponent<GlowUnidad>()
+            ?.SetGlow(false);
+
+        OcultarBotonCurar();
+
+        curanderoActual.yaSeHaMovido = true;
+        curanderoActual.puntosMovimientoRestantes = 0;
+        unidadSeleccionada = false;
+        objetivoCura = null;
+        LimpiarPuntosMovimiento();
+        ActualizarColorUnidad(curanderoActual);
+
+        curanderoActual = null;
+        ActualizarTextoPuntos();
+
+        if (ControladorVida.Instancia != null)
+            ControladorVida.Instancia.DeseleccionarPersonaje();
+    }
+
+    private bool PuedeCurarObjetivo(UnidadHex curandero, UnidadHex objetivo)
+    {
+        if (curandero == null || objetivo == null)
+        {
+            Debug.Log("Curandero u objetivo es null.");
+            return false;
+        }
+            
+
+        if (curandero.yaHaAtacadoEsteTurno)
+        {
+            Debug.Log("Curandero ya ha atacado este turno.");
+            return false;
+        }
+            
+
+        if (curandero.datosTropa == null ||
+            objetivo.datosTropa == null)
+        {
+            Debug.Log("Curandero u objetivo no tienen datos de tropa.");
+            return false;
+        }
+            
+
+        if (curandero.datosTropa.tipoTropa != TipoTropa.Happiny)
+        {
+            Debug.Log("Curandero no es de tipo Happiny.");
+            return false;
+        }
+            
+
+        SaludPersonaje salud =
+            objetivo.GetComponent<SaludPersonaje>();
+
+        if (salud == null || salud.vidaActual <= 0)
+        {
+            Debug.Log("Objetivo no tiene salud o está muerto.");
+            return false;
+        }
+            
+
+        MovimientoHex movimiento = GetComponent<MovimientoHex>();
+
+        if (movimiento == null || grid == null)
+        {
+            Debug.Log("MovimientoHex o grid es null.");
+            return false;
+        }
+            
+
+        HexTile casillaCurandero = grid.ObtenerCasilla(
+            curandero.coordenadaX,
+            curandero.coordenadaY
+        );
+
+        HexTile casillaObjetivo = grid.ObtenerCasilla(
+            objetivo.coordenadaX,
+            objetivo.coordenadaY
+        );
+
+        if (casillaCurandero == null || casillaObjetivo == null)
+        {
+            Debug.Log("Casilla del curandero u objetivo es null.");
+            return false;
+        }
+            
+
+        return movimiento.ObtenerVecinas(casillaCurandero)
+            .Contains(casillaObjetivo) || objetivo.datosTropa.tipoTropa == TipoTropa.Happiny;
+    }
+    public bool EjecutarCuracion(UnidadHex curandero, UnidadHex objetivo)
+    {
+        if (curandero == null || objetivo == null)
+            return false;
+
+        if (curandero.yaHaAtacadoEsteTurno)
+            return false;
+
+        SaludPersonaje saludObjetivo = objetivo.GetComponent<SaludPersonaje>();
+
+        if (saludObjetivo == null || saludObjetivo.vidaMaxima <= saludObjetivo.vidaActual)
+            return false;
+
+        MovimientoHex movimiento = GetComponent<MovimientoHex>();
+
+        if (movimiento == null || grid == null)
+            return false;
+
+        HexTile casillaCurandero = grid.ObtenerCasilla(curandero.coordenadaX, curandero.coordenadaY);
+
+        HexTile casillaObjetivo = grid.ObtenerCasilla(objetivo.coordenadaX, objetivo.coordenadaY);
+
+        if (casillaCurandero == null || casillaObjetivo == null)
+            return false;
+
+        List<HexTile> vecinas = movimiento.ObtenerVecinas(casillaCurandero);
+
+        if (!vecinas.Contains(casillaObjetivo) && objetivo.datosTropa.tipoTropa != TipoTropa.Happiny)
+        {
+            Debug.Log("El aliado está fuera del alcance.");
+            return false;
+        }
+
+        int curacionFinal = CalcularDañoAtaque(curandero, objetivo);
+
+        if (curacionFinal <= 0)
+        {
+            Debug.Log("Esta unidad no puede curar.");
+            return false;
+        }
+
+        saludObjetivo.RecuperarVida(curacionFinal);
+        curandero.yaHaAtacadoEsteTurno = true;
+
+
+        Debug.Log("Curación realizada: " + curacionFinal);
+
+        Debug.Log(curandero.datosTropa.nombreTropa + " ha curado a " + objetivo.datosTropa.nombreTropa);
+        EfectoAtaque(objetivo.transform.position, curandero);
+        return true;
+    }
+    private UnidadHex BuscarHappinyAdyacente(UnidadHex paciente)
+    {
+        if (paciente == null || grid == null) return null;
+
+        if(paciente.datosTropa.tipoTropa == TipoTropa.Happiny) return paciente;
+        HexTile casillaPaciente = grid.ObtenerCasilla(
+            paciente.coordenadaX, paciente.coordenadaY);
+
+        if (casillaPaciente == null) return null;
+
+        foreach (UnidadHex u in tropasJugador)   // la lista de aliados del jugador
+        {
+            if (u == null || u == paciente) continue;
+            if (u.datosTropa == null ||
+                u.datosTropa.tipoTropa != TipoTropa.Happiny) continue;
+            if (u.yaHaAtacadoEsteTurno) continue;
+
+            if (evaluador.DistanciaHex(casillaPaciente, u) == 1)
+                return u;
+        }
+
+        return null;
+    }
+
+
 }

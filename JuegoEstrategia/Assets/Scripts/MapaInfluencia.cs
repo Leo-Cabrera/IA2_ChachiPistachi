@@ -101,42 +101,53 @@ public class MapaInfluencia : MonoBehaviour
 
 
 
+    
     void OnDrawGizmos()
     {
         if (!mostrarGizmos || influenciaTotal == null || movimiento == null || movimiento.grid == null)
             return;
 
-        var mapaActual = mostrarMapaTension ? mapaTension : influenciaTotal;
+        if (hexagonoGizmo == null)
+            hexagonoGizmo = CrearHexagonoGizmo();
 
-        foreach (var elemento in mapaActual)
+        if (mostrarMapaTension)
         {
-            HexTile casilla = elemento.Key;
-            float influencia = elemento.Value;
-
-            if (casilla == null) continue;
-
-            if (mostrarColores)
+            foreach (var elemento in mapaTension)
             {
-                if (hexagonoGizmo == null)
-                    hexagonoGizmo = CrearHexagonoGizmo();
+                HexTile casilla = elemento.Key;
+                float influencia = elemento.Value;
 
-                float intensidad = Mathf.Clamp01(Mathf.Abs(influencia) / 3f);
+                if (casilla == null || influencia <= 0) continue;
 
-                if (mostrarMapaTension)
-                {
-                    if (influencia <= 0) continue;
+                float intensidad = Mathf.Clamp01(influencia / 3f);
 
-                    Gizmos.color = Color.Lerp(new Color(1f, 0.85f, 0.2f, 0.8f), new Color(1f, 0f, 0f, 0.95f), intensidad);
-                }
-                else
-                {
-                    if (influencia > 0)
-                        Gizmos.color = Color.Lerp(new Color(0.4f, 0.65f, 1f, 0.8f), new Color(0f, 0f, 0.35f, 0.95f), intensidad);
-                    else if (influencia < 0)
-                        Gizmos.color = Color.Lerp(new Color(1f, 0.4f, 0.4f, 0.8f), new Color(0.5f, 0f, 0f, 0.95f), intensidad);
-                    else
-                        continue;
-                }
+                Gizmos.color = Color.Lerp(
+                    new Color(0.8f, 0.55f, 0.3f, 1f),
+                    new Color(0.35f, 0.15f, 0.05f, 1f),
+                    intensidad
+                );
+
+                Vector3 posicion = casilla.transform.position;
+                posicion.z -= 0.1f;
+
+                Gizmos.DrawMesh(hexagonoGizmo, posicion, Quaternion.identity, Vector3.one * 0.5f);
+            }
+        }
+        else
+        {
+            // Influencia de nuestras tropas: MORADO
+            foreach (var elemento in influenciaAliada)
+            {
+                HexTile casilla = elemento.Key;
+                if (casilla == null) continue;
+
+                float intensidad = Mathf.Clamp01(elemento.Value / 3f);
+
+                Gizmos.color = Color.Lerp(
+                    new Color(0.75f, 0.45f, 0.9f, 1f),
+                    new Color(0.25f, 0f, 0.4f, 1f),
+                    intensidad
+                );
 
                 Vector3 posicion = casilla.transform.position;
                 posicion.z -= 0.1f;
@@ -144,8 +155,28 @@ public class MapaInfluencia : MonoBehaviour
                 Gizmos.DrawMesh(hexagonoGizmo, posicion, Quaternion.identity, Vector3.one * 0.5f);
             }
 
+            // Influencia de las tropas enemigas: MARRÓN
+            foreach (var elemento in influenciaEnemiga)
+            {
+                HexTile casilla = elemento.Key;
+                if (casilla == null) continue;
+
+                float intensidad = Mathf.Clamp01(elemento.Value / 3f);
+
+                Gizmos.color = Color.Lerp(
+                    new Color(0.8f, 0.8f, 0.8f, 1f),
+                    new Color(0.2f, 0.2f, 0.2f, 1f),
+                    intensidad
+                );
+
+                Vector3 posicion = casilla.transform.position;
+                posicion.z -= 0.1f;
+
+                Gizmos.DrawMesh(hexagonoGizmo, posicion, Quaternion.identity, Vector3.one * 0.5f);
+            }
         }
     }
+
 
 
     Mesh CrearHexagonoGizmo()

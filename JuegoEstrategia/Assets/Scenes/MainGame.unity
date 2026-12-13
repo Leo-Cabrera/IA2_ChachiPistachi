@@ -4725,7 +4725,7 @@ MonoBehaviour:
   columnaMaxima: 24
   filaMinima: 4
   filaMaxima: 11
-  monedasPorTanda: 5
+  monedasPorTanda: 10
   sonidoMoney: {fileID: 911687235}
 --- !u!4 &970767232
 Transform:

@@ -571,7 +571,7 @@ public class ControlUnidades : MonoBehaviour
             {
                 HexTile candidata = todasLasCasillas[x, y];
 
-                if (candidata == null || !candidata.esTransitable ||
+                if (candidata == null || !candidata.esTransitable || candidata.monedaEnCasilla != null ||
                 !EstaDentroDeZonaSegura(candidata) ||
                 !EstaLejosDelJugador(unidad, candidata) ||
                 !EstaSeparadaDeSuEquipo(unidad, candidata) ||   

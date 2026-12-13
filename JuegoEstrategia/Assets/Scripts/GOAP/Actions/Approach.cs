@@ -4,10 +4,25 @@ using System.Collections.Generic;
 
 public class Approach : GAction
 {
+    public override float cost => 0.5f;
+
     public override bool PrePerform()
     {
-        return base.unidad != null &&
-               agent.beliefs.HasState("puedeMoverse");
+        if (unidad == null || agent == null)
+            return false;
+
+        if (agent.objetivoUnidad == null)
+            return false;
+
+        if (!agent.beliefs.HasState("puedeMoverse")) return false;
+
+        if (!Blackboard.Instancia.ReclamarObjetivoAtaque(unidad, agent.objetivoUnidad))
+        {
+            agent.objetivoUnidad = null;      // otro se lo ha quedado: replanifica
+            agent.rutaCacheValida = false;
+            return false;
+        }
+        return true;
     }
 
 

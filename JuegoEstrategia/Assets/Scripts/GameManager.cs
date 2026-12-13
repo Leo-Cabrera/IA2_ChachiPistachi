@@ -2,6 +2,8 @@
 using UnityEngine;
 using TMPro;
 using UnityEngine.UI;
+using UnityEngine.InputSystem;
+
 
 [DefaultExecutionOrder(-100)]
 public class GameManager : MonoBehaviour
@@ -32,6 +34,10 @@ public class GameManager : MonoBehaviour
 
     private GestorMonedas gestorMonedas;
 
+    private bool interfazOculta = false;
+    public CanvasGroup ui;
+    public CanvasGroup textoOcultarUI;
+
     private void Awake()
     {
         if (instance != null && instance != this)
@@ -44,6 +50,7 @@ public class GameManager : MonoBehaviour
         instance = this;
 
         Debug.Log("GameManager inicializado correctamente.");
+        textoOcultarUI.alpha = 0f;
     }
 
     private void OnDestroy()
@@ -95,6 +102,26 @@ public class GameManager : MonoBehaviour
 
             if (ControlUnidades.instance != null)
                 ControlUnidades.instance.IniciarTurnoEnemigo();
+        }
+        if (Keyboard.current != null && Keyboard.current.hKey.wasPressedThisFrame)
+        {
+            if (interfazOculta)
+            {
+                interfazOculta = false;
+                ui.alpha = 1f;
+                ui.interactable = true;
+                ui.blocksRaycasts = true;
+                textoOcultarUI.alpha = 0f;
+
+            }
+            else
+            {
+                interfazOculta = true;
+                ui.alpha = 0f;
+                ui.interactable = false;
+                ui.blocksRaycasts = false;
+                textoOcultarUI.alpha = 0.7f;
+            }
         }
     }
 
